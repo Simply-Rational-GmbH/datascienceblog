@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Majid Eismann">
+
+<title>Expert*innen Entscheidungen – Data Science Blog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<meta name="shinylive:serviceworker_dir" content="../..">
+<script src="../../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/load-shinylive-sw.js" type="module"></script>
+<script src="../../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/run-python-blocks.js" type="module"></script>
+<link href="../../site_libs/quarto-contrib/shinylive-0.10.12/shinylive/shinylive.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/shinylive-quarto-css/shinylive-quarto.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../simply-rational-logo.webp" alt="" class="navbar-logo light-content">
+    <img src="../../simply-rational-logo.webp" alt="" class="navbar-logo dark-content">
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navigation umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">DE</span></a>
+  </li>  
+  <li class="nav-item">
+    <span class="nav-link">
+<span class="menu-text">EN</span>
+    </span>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="mailto:GuteEntscheidung@simplyrational.de"> 
+<span class="menu-text">Gute Entscheidung</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Expert*innen Entscheidungen</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Erfahrungsmanagement</div>
+    <div class="quarto-category">Entscheidung</div>
+    <div class="quarto-category">Expert*innen</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor:in</div>
+    <div class="quarto-title-meta-contents">
+             <p>Majid Eismann <a href="mailto:majid.eismann@simplyrational.de" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Veröffentlichungsdatum</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">23. Oktober 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="tldr" class="level2">
+<h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
+</section>
+<section id="anwendungsfall" class="level2">
+<h2 class="anchored" data-anchor-id="anwendungsfall">Anwendungsfall</h2>
+</section>
+<section id="hintergrund" class="level2">
+<h2 class="anchored" data-anchor-id="hintergrund">Hintergrund</h2>
+</section>
+<section id="methoden" class="level2">
+<h2 class="anchored" data-anchor-id="methoden">Methoden</h2>
+</section>
+<section id="ergebnisse" class="level2">
+<h2 class="anchored" data-anchor-id="ergebnisse">Ergebnisse</h2>
+<pre class="shinylive-r" data-engine="r"><code>#| '!! shinylive warning !!': |
+#|   shinylive does not work in self-contained HTML documents.
+#|   Please set `embed-resources: false` in your metadata.
+#| standalone: true
+#| viewerHeight: 2400
+suppressPackageStartupMessages(library(shiny))
+suppressPackageStartupMessages(library(bslib))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Farben aus dem Simply-Rational-CI
+sr &lt;- list(ink = "#020202", cream = "#FFF5EB", purple = "#661AAE",
+           teal = "#1AA7B4", orange = "#EA5A0C", red = "#C00D46")
+farben &lt;- c("Mehr Entscheider:innen" = sr$teal,
+            "Augmentation"           = sr$orange,
+            "Kombination"            = sr$purple)
+
+fmt &lt;- function(x, digits = 0) {
+  format(round(x, digits), big.mark = ".", decimal.mark = ",",
+         scientific = FALSE, trim = TRUE)
+}
+eur &lt;- function(x) paste(fmt(x), "€")
+pct &lt;- function(x) ifelse(is.finite(x), paste(fmt(x * 100, 1), "%"), "–")
+num &lt;- function(x, default = 0) if (is.null(x) || is.na(x)) default else x
+
+theme_sr &lt;- function() {
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.background  = element_rect(fill = sr$cream, colour = NA),
+      panel.background = element_rect(fill = sr$cream, colour = NA),
+      panel.grid.minor = element_blank(),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.title       = element_text(face = "bold")
+    )
+}
+
+# ---- Datenmodell ------------------------------------------------------------
+# Eine Entscheidung besteht aus Name, Anzahl Entscheider:innen und N Optionen.
+# Jede Option hat Fälle pro Jahr, Umsatz pro Jahr (negativ = Risiko/Verlust)
+# und ein Marktpotenzial (zusätzlicher Umsatz, der am Markt noch möglich ist).
+
+neue_option &lt;- function(id, name = "Option", faelle = 0, umsatz = 0, potenzial = 0) {
+  list(id = id, name = name, faelle = faelle, umsatz = umsatz, potenzial = potenzial)
+}
+
+neue_entscheidung &lt;- function(id, opt_ids, name = "Neue Entscheidung", n = 1,
+                              optionen = NULL) {
+  if (is.null(optionen)) {
+    optionen &lt;- list(neue_option(opt_ids[1], "Ja"), neue_option(opt_ids[2], "Nein"))
+  }
+  list(id = id, name = name, n = n, optionen = optionen)
+}
+
+start_zustand &lt;- list(
+  neue_entscheidung(1, NULL, "Antrag versichern?", n = 5, optionen = list(
+    neue_option(1, "Ja",   faelle = 1000, umsatz = 500000, potenzial = 5000000),
+    neue_option(2, "Nein", faelle = 300,  umsatz = 0, potenzial = 0)
+  ))
+)
+
+# Augmentation-Implementierung: ab Jahr y treffen alle Entscheider:innen x % mehr Entscheidungen
+# (z. B. durch KI-Unterstützung). Mehrere Events multiplizieren sich.
+neues_event &lt;- function(id, x = 10, y = 1) list(id = id, x = x, y = y)
+start_events &lt;- list(neues_event(1, x = 15, y = 2), neues_event(2, x = 10, y = 5))
+
+# ---- UI-Bausteine -----------------------------------------------------------
+cmd &lt;- function(type, id, input = "cmd") {
+  sprintf("Shiny.setInputValue('%s', {type: '%s', id: %d, t: Date.now()}, {priority: 'event'})",
+          input, type, id)
+}
+
+event_ui &lt;- function(e) {
+  div(class = "sr-event",
+    numericInput(paste0("e", e$id, "_x"), "Steigerung (%)", e$x, min = -100, step = 5),
+    numericInput(paste0("e", e$id, "_y"), "ab Jahr", e$y, min = 1, max = 20, step = 1),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Event entfernen",
+                `aria-label` = "Event entfernen", onclick = cmd("del", e$id, "evt"), "×")
+  )
+}
+
+options_ui &lt;- function(o) {
+  div(class = "sr-option",
+    textInput(paste0("o", o$id, "_name"), "Option", o$name),
+    numericInput(paste0("o", o$id, "_faelle"), "Fälle / Jahr", o$faelle, min = 0, step = 100),
+    numericInput(paste0("o", o$id, "_umsatz"), "Umsatz / Jahr (€)", o$umsatz, step = 1000),
+    numericInput(paste0("o", o$id, "_potenzial"), "Marktpotenzial (€)", o$potenzial, step = 1000),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Option entfernen",
+                `aria-label` = "Option entfernen", onclick = cmd("del_opt", o$id), "×")
+  )
+}
+
+entscheidung_ui &lt;- function(d, i) {
+  card(class = "sr-decision",
+    card_header(
+      div(class = "sr-decision-head",
+        span(class = "sr-badge", i),
+        textInput(paste0("d", d$id, "_name"), NULL, d$name, width = "100%"),
+        numericInput(paste0("d", d$id, "_n"), "Entscheider:innen", d$n, min = 1, step = 1)
+      )
+    ),
+    lapply(d$optionen, options_ui),
+    div(class = "sr-decision-actions",
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("add_opt", d$id), "+ Option"),
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("copy", d$id), "Entscheidung kopieren"),
+      tags$button(type = "button", class = "btn btn-sm btn-link sr-danger",
+                  onclick = cmd("del", d$id), "Entfernen")
+    )
+  )
+}
+
+css &lt;- "
+body { font-family: 'Bricolage Grotesque', sans-serif; }
+h1, h2, h3, h4, .card-header .sr-title, .value-box-title { font-family: 'Noto Serif JP', serif; }
+.card { border-color: rgba(102,26,174,.25); }
+.sr-decision { margin-bottom: 1rem; }
+.sr-decision .card-header { background: transparent; }
+.sr-decision-head { display: flex; gap: .75rem; align-items: flex-end; }
+.sr-decision-head .form-group { margin-bottom: 0; }
+.sr-decision-head input[type=text] { font-weight: 700; font-size: 1.05rem; }
+.sr-badge { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #661AAE;
+  color: #FFF5EB; display: grid; place-items: center; font-weight: 700; margin-bottom: .2rem; }
+.sr-option { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto; gap: .6rem;
+  align-items: end; padding: .25rem 0; border-bottom: 1px dashed rgba(102,26,174,.2); }
+.sr-option .form-group, .sr-event .form-group { margin-bottom: .4rem; }
+.sr-event { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: .6rem;
+  align-items: end; max-width: 420px; }
+.sr-event .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-event label { font-size: .78rem; }
+.sr-subtitle { font-weight: 700; margin: .5rem 0 .25rem; }
+.sr-option .shiny-input-container, .sr-decision-head .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-decision-head &gt; .shiny-input-container:first-of-type { flex: 1; }
+.sr-decision-head &gt; .shiny-input-container:last-child { flex: none; width: 150px !important; }
+.value-box-value { font-size: 1.45rem; white-space: nowrap; }
+.value-box-title { font-size: .9rem; }
+.sr-option label { font-size: .78rem; }
+.sr-icon-btn { margin-bottom: .45rem; color: #661AAE; font-size: 1.2rem; line-height: 1; }
+.sr-decision-actions { display: flex; gap: .5rem; flex-wrap: wrap; padding-top: .6rem; }
+.sr-danger { color: #C00D46; }
+.btn-outline-primary { border-radius: 999px; }
+.sr-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sr-table th { text-align: right; vertical-align: bottom; font-size: .8rem; font-weight: 600; border-bottom: 2px solid #020202; padding: .35rem .5rem; }
+.sr-table td { white-space: nowrap; text-align: right; padding: .3rem .5rem; border-bottom: 1px solid rgba(2,2,2,.08); }
+.sr-table th:nth-child(-n+2), .sr-table td:nth-child(-n+2) { text-align: left; }
+.sr-table tr.sr-sub td { font-weight: 700; border-bottom: 1px solid #661AAE; }
+.sr-table tr.sr-total td { font-weight: 800; border-top: 2px solid #020202; background: rgba(102,26,174,.07); }
+.sr-neg { color: #C00D46; }
+.sr-note { font-size: .8rem; opacity: .75; }
+@media (max-width: 640px) {
+  .sr-option { grid-template-columns: 1fr 1fr; }
+  .sr-decision-head { flex-wrap: wrap; }
+}
+"
+
+ui &lt;- page_fluid(
+  theme = bs_theme(bg = sr$cream, fg = sr$ink, primary = sr$purple,
+                   base_font = "Bricolage Grotesque", heading_font = "Noto Serif JP"),
+  tags$head(
+    tags$link(rel = "stylesheet",
+              href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&amp;family=Noto+Serif+JP:wght@800&amp;display=swap"),
+    tags$style(css)
+  ),
+
+  # 1. Eingabe ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Entscheidungen")),
+    p(class = "sr-note",
+      "Je Option: Fälle und Umsatz pro Jahr sowie das zusätzliche Marktpotenzial.",
+      "Negative Umsätze bilden Risiken bzw. Verluste ab (z. B. durch eine Ablehnung)."),
+    uiOutput("editor"),
+    div(tags$button(type = "button", class = "btn btn-primary",
+                    onclick = cmd("add", 0), "+ Neue Entscheidung"))
+  ),
+
+  # 2. Zusammenfassung -------------------------------------------------------
+  layout_column_wrap(
+    width = "200px",
+    value_box("Fälle / Jahr", textOutput("vb_faelle")),
+    value_box("Umsatz / Jahr", textOutput("vb_umsatz")),
+    value_box("Marktpotenzial", textOutput("vb_potenzial")),
+    value_box("Ø Entscheidungen je Entscheider:in / Jahr", textOutput("vb_mean"))
+  ),
+  card(
+    card_header(span(class = "sr-title", "Übersicht je Entscheidung und Option")),
+    uiOutput("uebersicht")
+  ),
+
+  # 3. Analyse ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Wachstum durch Marktpotenzial")),
+    layout_column_wrap(
+      width = "200px",
+      numericInput("add_n", "Zusätzliche Entscheider:innen pro Jahr", 1, min = 0, step = 1),
+      sliderInput("jahre", "Zeithorizont (Jahre)", min = 1, max = 20, value = 10, step = 1)
+    ),
+    div(class = "sr-subtitle", "Augmentation-Implementierung"),
+    p(class = "sr-note",
+      "Ab dem angegebenen Jahr trifft jede:r Entscheider:in x % mehr Entscheidungen",
+      "(z. B. durch KI-Unterstützung). Mehrere Events wirken multiplikativ."),
+    uiOutput("events"),
+    div(tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                    onclick = cmd("add", 0, "evt"), "+ Implementierung-Event")),
+    p(class = "sr-note", style = "margin-top: 1rem;",
+      "Zusätzliche Entscheider:innen und Augmentation erhöhen die Fallzahl. Der Umsatz",
+      "je Fall bleibt gleich; zusätzlicher Umsatz kann das Marktpotenzial ausschöpfen,",
+      "aber nicht überschreiten."),
+    navset_underline(
+      nav_panel("Umsatz", plotOutput("plot_umsatz", height = "380px")),
+      nav_panel("Ausschöpfung", plotOutput("plot_ausschoepfung", height = "380px")),
+      nav_panel("Entscheidungen je Entscheider:in", plotOutput("plot_mean", height = "380px"))
+    ),
+    uiOutput("szenarien")
+  )
+)
+
+server &lt;- function(input, output, session) {
+
+  zustand  &lt;- reactiveVal(start_zustand)
+  struktur &lt;- reactiveVal(0)          # zählt Strukturänderungen -&gt; Editor neu zeichnen
+  next_id  &lt;- local({ i &lt;- 100; function() { i &lt;&lt;- i + 1; i } })
+
+  # Aktuelle Eingabewerte in den Zustand übernehmen (vor jeder Strukturänderung)
+  sync &lt;- function() {
+    lapply(isolate(zustand()), function(d) {
+      d$name &lt;- num(input[[paste0("d", d$id, "_name")]], d$name)
+      d$n    &lt;- num(input[[paste0("d", d$id, "_n")]], d$n)
+      d$optionen &lt;- lapply(d$optionen, function(o) {
+        p &lt;- paste0("o", o$id, "_")
+        o$name      &lt;- num(input[[paste0(p, "name")]], o$name)
+        o$faelle    &lt;- num(input[[paste0(p, "faelle")]], o$faelle)
+        o$umsatz    &lt;- num(input[[paste0(p, "umsatz")]], o$umsatz)
+        o$potenzial &lt;- num(input[[paste0(p, "potenzial")]], o$potenzial)
+        o
+      })
+      d
+    })
+  }
+
+  observeEvent(input$cmd, {
+    z &lt;- sync()
+    id &lt;- input$cmd$id
+    pos &lt;- which(vapply(z, `[[`, numeric(1), "id") == id)
+    switch(input$cmd$type,
+      add = {
+        z[[length(z) + 1]] &lt;- neue_entscheidung(next_id(), c(next_id(), next_id()),
+                                                name = paste("Entscheidung", length(z) + 1))
+      },
+      copy = {
+        kopie &lt;- z[[pos]]
+        kopie$id &lt;- next_id()
+        kopie$name &lt;- paste(kopie$name, "(Kopie)")
+        kopie$optionen &lt;- lapply(kopie$optionen, function(o) { o$id &lt;- next_id(); o })
+        z &lt;- append(z, list(kopie), after = pos)
+      },
+      del = {
+        z[[pos]] &lt;- NULL
+      },
+      add_opt = {
+        z[[pos]]$optionen[[length(z[[pos]]$optionen) + 1]] &lt;-
+          neue_option(next_id(), paste("Option", length(z[[pos]]$optionen) + 1))
+      },
+      del_opt = {
+        z &lt;- lapply(z, function(d) {
+          d$optionen &lt;- Filter(function(o) o$id != id, d$optionen)
+          d
+        })
+      }
+    )
+    zustand(z)
+    struktur(struktur() + 1)
+  })
+
+  # ---- Augmentation-Events ---------------------------------------------------
+  events        &lt;- reactiveVal(start_events)
+  events_struct &lt;- reactiveVal(0)
+
+  sync_events &lt;- function() {
+    lapply(isolate(events()), function(e) {
+      e$x &lt;- num(input[[paste0("e", e$id, "_x")]], e$x)
+      e$y &lt;- num(input[[paste0("e", e$id, "_y")]], e$y)
+      e
+    })
+  }
+
+  observeEvent(input$evt, {
+    ev &lt;- sync_events()
+    if (input$evt$type == "add") {
+      letztes &lt;- if (length(ev)) max(vapply(ev, `[[`, numeric(1), "y")) else 0
+      ev[[length(ev) + 1]] &lt;- neues_event(next_id(), x = 10, y = letztes + 1)
+    } else {
+      ev &lt;- Filter(function(e) e$id != input$evt$id, ev)
+    }
+    events(ev)
+    events_struct(events_struct() + 1)
+  })
+
+  output$events &lt;- renderUI({
+    events_struct()
+    ev &lt;- isolate(events())
+    if (length(ev) == 0) return(p(class = "sr-note", "Keine Augmentation-Implementierung definiert."))
+    tagList(lapply(ev, event_ui))
+  })
+
+  # Effizienzfaktor je Jahr t: Produkt aller Events mit Startjahr &lt;= t
+  augmentation &lt;- reactive({
+    events_struct()
+    ev &lt;- events()
+    t &lt;- 0:input$jahre
+    if (length(ev) == 0) return(rep(1, length(t)))
+    x &lt;- vapply(ev, function(e) num(input[[paste0("e", e$id, "_x")]], e$x), numeric(1))
+    y &lt;- vapply(ev, function(e) num(input[[paste0("e", e$id, "_y")]], e$y), numeric(1))
+    vapply(t, function(tt) prod(1 + pmax(-100, x[y &lt;= tt]) / 100), numeric(1))
+  })
+
+  output$editor &lt;- renderUI({
+    struktur()
+    z &lt;- isolate(zustand())
+    if (length(z) == 0) return(p(class = "sr-note", "Noch keine Entscheidung angelegt."))
+    tagList(Map(entscheidung_ui, z, seq_along(z)))
+  })
+
+  # Live-Daten aus den Eingabefeldern (eine Zeile je Option)
+  daten &lt;- reactive({
+    struktur()
+    z &lt;- zustand()
+    zeilen &lt;- lapply(seq_along(z), function(i) {
+      d &lt;- z[[i]]
+      if (length(d$optionen) == 0) return(NULL)
+      do.call(rbind, lapply(d$optionen, function(o) {
+        p &lt;- paste0("o", o$id, "_")
+        data.frame(
+          d_id        = d$id,
+          entscheidung = num(input[[paste0("d", d$id, "_name")]], d$name),
+          n           = max(1, num(input[[paste0("d", d$id, "_n")]], d$n)),
+          option      = num(input[[paste0(p, "name")]], o$name),
+          faelle      = max(0, num(input[[paste0(p, "faelle")]], o$faelle)),
+          umsatz      = num(input[[paste0(p, "umsatz")]], o$umsatz),
+          potenzial   = num(input[[paste0(p, "potenzial")]], o$potenzial)
+        )
+      }))
+    })
+    do.call(rbind, zeilen)
+  })
+
+  # Je Entscheidung: Fälle und Entscheider:innen
+  je_entscheidung &lt;- reactive({
+    df &lt;- daten()
+    req(!is.null(df), nrow(df) &gt; 0)
+    agg &lt;- aggregate(cbind(faelle, umsatz, potenzial) ~ d_id + entscheidung + n, df, sum)
+    agg[match(unique(df$d_id), agg$d_id), ]
+  })
+
+  output$vb_faelle    &lt;- renderText(fmt(sum(daten()$faelle)))
+  output$vb_umsatz    &lt;- renderText(eur(sum(daten()$umsatz)))
+  output$vb_potenzial &lt;- renderText(eur(sum(daten()$potenzial)))
+  output$vb_mean      &lt;- renderText({
+    e &lt;- je_entscheidung()
+    fmt(sum(e$faelle) / sum(e$n), 1)
+  })
+
+  output$uebersicht &lt;- renderUI({
+    df &lt;- daten()
+    if (is.null(df) || nrow(df) == 0) return(p(class = "sr-note", "Keine Daten."))
+    e &lt;- je_entscheidung()
+    zelle_eur &lt;- function(x) tags$td(class = if (x &lt; 0) "sr-neg", eur(x))
+    je_fall   &lt;- function(u, f) if (f &gt; 0) eur(u / f) else "–"
+
+    zeilen &lt;- list()
+    for (i in seq_len(nrow(e))) {
+      sub &lt;- df[df$d_id == e$d_id[i], ]
+      for (j in seq_len(nrow(sub))) {
+        zeilen[[length(zeilen) + 1]] &lt;- tags$tr(
+          tags$td(if (j == 1) sub$entscheidung[j]), tags$td(sub$option[j]),
+          tags$td(fmt(sub$faelle[j])),
+          tags$td(pct(sub$faelle[j] / e$faelle[i])),
+          zelle_eur(sub$umsatz[j]), tags$td(je_fall(sub$umsatz[j], sub$faelle[j])),
+          zelle_eur(sub$potenzial[j]), tags$td(""), tags$td("")
+        )
+      }
+      zeilen[[length(zeilen) + 1]] &lt;- tags$tr(class = "sr-sub",
+        tags$td(""), tags$td("Summe"),
+        tags$td(fmt(e$faelle[i])), tags$td(""),
+        zelle_eur(e$umsatz[i]), tags$td(je_fall(e$umsatz[i], e$faelle[i])),
+        zelle_eur(e$potenzial[i]),
+        tags$td(fmt(e$n[i])), tags$td(fmt(e$faelle[i] / e$n[i], 1))
+      )
+    }
+    zeilen[[length(zeilen) + 1]] &lt;- tags$tr(class = "sr-total",
+      tags$td("Gesamt"), tags$td(""),
+      tags$td(fmt(sum(e$faelle))), tags$td(""),
+      zelle_eur(sum(e$umsatz)), tags$td(je_fall(sum(e$umsatz), sum(e$faelle))),
+      zelle_eur(sum(e$potenzial)),
+      tags$td(fmt(sum(e$n))), tags$td(fmt(sum(e$faelle) / sum(e$n), 1))
+    )
+
+    div(style = "overflow-x: auto;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Entscheidung"), tags$th("Option"), tags$th("Fälle / Jahr"),
+          tags$th("Anteil"), tags$th("Umsatz / Jahr"), tags$th("Umsatz je Fall"),
+          tags$th("Marktpotenzial"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+
+  # ---- Wachstumsszenarien ---------------------------------------------------
+  # Faktor f skaliert die Fallzahl; der Zusatzumsatz U*(f-1) wird je Option
+  # auf das Intervall zwischen 0 und dem Marktpotenzial begrenzt.
+  szenario &lt;- reactive({
+    df &lt;- daten()
+    req(!is.null(df), nrow(df) &gt; 0)
+    e  &lt;- je_entscheidung()
+    t &lt;- 0:input$jahre
+    # zusätzliche Entscheider:innen verteilen sich anteilig auf alle Entscheidungen
+    n_fak &lt;- (sum(e$n) + max(0, num(input$add_n)) * t) / sum(e$n)
+    eff   &lt;- augmentation()
+    eins  &lt;- rep(1, length(t))
+
+    faktoren &lt;- list(
+      "Mehr Entscheider:innen" = list(n = n_fak, eff = eins),
+      "Augmentation"           = list(n = eins,  eff = eff),
+      "Kombination"            = list(n = n_fak, eff = eff)
+    )
+
+    do.call(rbind, Map(function(f, name) {
+      fak &lt;- f$n * f$eff
+      werte &lt;- t(vapply(fak, function(k) {
+        zusatz &lt;- pmin(pmax(df$umsatz * (k - 1), pmin(0, df$potenzial)), pmax(0, df$potenzial))
+        anteil &lt;- ifelse(df$umsatz != 0, zusatz / df$umsatz, 0)
+        c(umsatz = sum(df$umsatz + zusatz),
+          zusatz = sum(zusatz),
+          faelle = sum(df$faelle * (1 + anteil)))
+      }, numeric(3)))
+      data.frame(szenario = name, jahr = t, werte,
+                 entscheider = sum(e$n) * f$n)
+    }, faktoren, names(faktoren)))
+  })
+
+  potenzial_gesamt &lt;- reactive(sum(daten()$potenzial))
+
+  output$plot_umsatz &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    ist &lt;- sum(daten()$umsatz)
+    ggplot(s, aes(jahr, umsatz, colour = szenario)) +
+      geom_hline(yintercept = ist, colour = "grey55") +
+      geom_hline(yintercept = ist + potenzial_gesamt(), colour = sr$ink, linetype = "dashed") +
+      annotate("text", x = 0, y = ist + potenzial_gesamt(), label = "Umsatz + Marktpotenzial",
+               hjust = 0, vjust = -0.6, size = 3.6) +
+      annotate("text", x = 0, y = ist, label = "Ist", hjust = 0, vjust = 1.6, size = 3.6,
+               colour = "grey40") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_x_continuous(breaks = scales::breaks_pretty()) +
+      scale_y_continuous(labels = function(x) fmt(x / 1e3)) +
+      labs(title = "Umsatz pro Jahr je Szenario", x = "Jahr", y = "Tsd. €") +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_ausschoepfung &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    validate(need(potenzial_gesamt() != 0, "Bitte ein Marktpotenzial eingeben."))
+    ggplot(s, aes(jahr, zusatz / potenzial_gesamt(), colour = szenario)) +
+      geom_hline(yintercept = 1, colour = sr$ink, linetype = "dashed") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = function(x) paste(fmt(x * 100), "%"), limits = c(0, NA)) +
+      labs(title = "Ausgeschöpftes Marktpotenzial", x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_mean &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    ggplot(s, aes(jahr, faelle / entscheider, colour = szenario)) +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = fmt) +
+      labs(title = "Ø Entscheidungen je Entscheider:in und Jahr",
+           subtitle = "Sinkt der Wert, ist das Marktpotenzial ausgeschöpft (freie Kapazität).",
+           x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$szenarien &lt;- renderUI({
+    s &lt;- szenario()
+    pot &lt;- potenzial_gesamt()
+    zeilen &lt;- lapply(names(farben), function(name) {
+      x &lt;- s[s$szenario == name, ]
+      ende &lt;- x[nrow(x), ]
+      voll &lt;- if (pot != 0) x$jahr[which(x$zusatz / pot &gt;= 0.999)] else integer(0)
+      tags$tr(
+        tags$td(span(style = paste0("color:", farben[[name]], "; font-weight:700;"), name)),
+        tags$td(if (length(voll)) paste("Jahr", voll[1]) else "nicht im Zeitraum"),
+        tags$td(eur(ende$umsatz)), tags$td(eur(ende$zusatz)),
+        tags$td(pct(if (pot != 0) ende$zusatz / pot else NA)),
+        tags$td(fmt(ende$entscheider, 1)),
+        tags$td(fmt(ende$faelle / ende$entscheider, 1))
+      )
+    })
+    div(style = "overflow-x: auto; margin-top: 1rem;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Szenario"), tags$th("Potenzial ausgeschöpft"),
+          tags$th(paste("Umsatz Jahr", input$jahre)), tags$th("Zusatzumsatz"),
+          tags$th("Ausschöpfung"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+}
+
+shinyApp(ui, server)</code></pre>
+
+
+</section>
+
+</main> <!-- /main -->
+<footer class="sr-footer column-screen">
+  <div class="sr-footer-arc" aria-hidden="true"><div></div></div>
+  <div class="sr-footer-bar">
+    <div class="sr-footer-inner">
+      <div class="sr-footer-main">
+        <div class="sr-footer-contact">
+          <p class="sr-footer-company">SIMPLY RATIONAL GmbH</p>
+          <p>Alte Brauerei 14 | 10965 Berlin | Germany</p>
+          <p class="sr-tight"><a href="mailto:GuteEntscheidung@simplyrational.de">GuteEntscheidung@simplyrational.de</a></p>
+          <div><p>Philipp</p><p><a href="tel:+491622690262">+49 162 269 026 2</a></p></div>
+          <div><p>Susanne</p><p><a href="tel:+4917640056676">+49 176 400 566 76</a></p></div>
+        </div>
+        <a class="sr-footer-logo" href="https://www.simplyrational.de/" aria-label="Simply Rational"></a>
+        <nav class="sr-footer-legal" aria-label="Rechtliches">
+          <a href="https://www.simplyrational.de/impressum">Impressum</a>
+          <a href="https://www.simplyrational.de/datenschutz">Datenschutzerklärung</a>
+        </nav>
+      </div>
+      <div class="sr-footer-copy"><p>© 2026 SIMPLY RATIONAL GmbH</p></div>
+    </div>
+  </div>
+</footer>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/simply-rational-gmbh\.github\.io\/datascienceblog\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,561 @@
+---
+title: "Expert*innen Entscheidungen"
+author:
+  - name: Majid Eismann
+    email: majid.eismann@simplyrational.de
+date: 2026-10-23
+categories: [Erfahrungsmanagement, Entscheidung, Expert*innen]
+execute:
+  freeze: false
+  echo: false
+  warn: false
+  error: false
+bibliography: grateful-refs.bib
+csl: apa
+filters:
+  - shinylive
+---
+
+```{r}
+# comment
+```
+
+## TL;DR
+
+## Anwendungsfall
+
+## Hintergrund
+
+## Methoden
+
+## Ergebnisse
+
+```{shinylive-r}
+#| standalone: true
+#| viewerHeight: 2400
+suppressPackageStartupMessages(library(shiny))
+suppressPackageStartupMessages(library(bslib))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Farben aus dem Simply-Rational-CI
+sr <- list(ink = "#020202", cream = "#FFF5EB", purple = "#661AAE",
+           teal = "#1AA7B4", orange = "#EA5A0C", red = "#C00D46")
+farben <- c("Mehr Entscheider:innen" = sr$teal,
+            "Augmentation"           = sr$orange,
+            "Kombination"            = sr$purple)
+
+fmt <- function(x, digits = 0) {
+  format(round(x, digits), big.mark = ".", decimal.mark = ",",
+         scientific = FALSE, trim = TRUE)
+}
+eur <- function(x) paste(fmt(x), "€")
+pct <- function(x) ifelse(is.finite(x), paste(fmt(x * 100, 1), "%"), "–")
+num <- function(x, default = 0) if (is.null(x) || is.na(x)) default else x
+
+theme_sr <- function() {
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.background  = element_rect(fill = sr$cream, colour = NA),
+      panel.background = element_rect(fill = sr$cream, colour = NA),
+      panel.grid.minor = element_blank(),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.title       = element_text(face = "bold")
+    )
+}
+
+# ---- Datenmodell ------------------------------------------------------------
+# Eine Entscheidung besteht aus Name, Anzahl Entscheider:innen und N Optionen.
+# Jede Option hat Fälle pro Jahr, Umsatz pro Jahr (negativ = Risiko/Verlust)
+# und ein Marktpotenzial (zusätzlicher Umsatz, der am Markt noch möglich ist).
+
+neue_option <- function(id, name = "Option", faelle = 0, umsatz = 0, potenzial = 0) {
+  list(id = id, name = name, faelle = faelle, umsatz = umsatz, potenzial = potenzial)
+}
+
+neue_entscheidung <- function(id, opt_ids, name = "Neue Entscheidung", n = 1,
+                              optionen = NULL) {
+  if (is.null(optionen)) {
+    optionen <- list(neue_option(opt_ids[1], "Ja"), neue_option(opt_ids[2], "Nein"))
+  }
+  list(id = id, name = name, n = n, optionen = optionen)
+}
+
+start_zustand <- list(
+  neue_entscheidung(1, NULL, "Antrag versichern?", n = 5, optionen = list(
+    neue_option(1, "Ja",   faelle = 1000, umsatz = 500000, potenzial = 5000000),
+    neue_option(2, "Nein", faelle = 300,  umsatz = 0, potenzial = 0)
+  ))
+)
+
+# Augmentation-Implementierung: ab Jahr y treffen alle Entscheider:innen x % mehr Entscheidungen
+# (z. B. durch KI-Unterstützung). Mehrere Events multiplizieren sich.
+neues_event <- function(id, x = 10, y = 1) list(id = id, x = x, y = y)
+start_events <- list(neues_event(1, x = 15, y = 2), neues_event(2, x = 10, y = 5))
+
+# ---- UI-Bausteine -----------------------------------------------------------
+cmd <- function(type, id, input = "cmd") {
+  sprintf("Shiny.setInputValue('%s', {type: '%s', id: %d, t: Date.now()}, {priority: 'event'})",
+          input, type, id)
+}
+
+event_ui <- function(e) {
+  div(class = "sr-event",
+    numericInput(paste0("e", e$id, "_x"), "Steigerung (%)", e$x, min = -100, step = 5),
+    numericInput(paste0("e", e$id, "_y"), "ab Jahr", e$y, min = 1, max = 20, step = 1),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Event entfernen",
+                `aria-label` = "Event entfernen", onclick = cmd("del", e$id, "evt"), "×")
+  )
+}
+
+options_ui <- function(o) {
+  div(class = "sr-option",
+    textInput(paste0("o", o$id, "_name"), "Option", o$name),
+    numericInput(paste0("o", o$id, "_faelle"), "Fälle / Jahr", o$faelle, min = 0, step = 100),
+    numericInput(paste0("o", o$id, "_umsatz"), "Umsatz / Jahr (€)", o$umsatz, step = 1000),
+    numericInput(paste0("o", o$id, "_potenzial"), "Marktpotenzial (€)", o$potenzial, step = 1000),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Option entfernen",
+                `aria-label` = "Option entfernen", onclick = cmd("del_opt", o$id), "×")
+  )
+}
+
+entscheidung_ui <- function(d, i) {
+  card(class = "sr-decision",
+    card_header(
+      div(class = "sr-decision-head",
+        span(class = "sr-badge", i),
+        textInput(paste0("d", d$id, "_name"), NULL, d$name, width = "100%"),
+        numericInput(paste0("d", d$id, "_n"), "Entscheider:innen", d$n, min = 1, step = 1)
+      )
+    ),
+    lapply(d$optionen, options_ui),
+    div(class = "sr-decision-actions",
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("add_opt", d$id), "+ Option"),
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("copy", d$id), "Entscheidung kopieren"),
+      tags$button(type = "button", class = "btn btn-sm btn-link sr-danger",
+                  onclick = cmd("del", d$id), "Entfernen")
+    )
+  )
+}
+
+css <- "
+body { font-family: 'Bricolage Grotesque', sans-serif; }
+h1, h2, h3, h4, .card-header .sr-title, .value-box-title { font-family: 'Noto Serif JP', serif; }
+.card { border-color: rgba(102,26,174,.25); }
+.sr-decision { margin-bottom: 1rem; }
+.sr-decision .card-header { background: transparent; }
+.sr-decision-head { display: flex; gap: .75rem; align-items: flex-end; }
+.sr-decision-head .form-group { margin-bottom: 0; }
+.sr-decision-head input[type=text] { font-weight: 700; font-size: 1.05rem; }
+.sr-badge { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #661AAE;
+  color: #FFF5EB; display: grid; place-items: center; font-weight: 700; margin-bottom: .2rem; }
+.sr-option { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto; gap: .6rem;
+  align-items: end; padding: .25rem 0; border-bottom: 1px dashed rgba(102,26,174,.2); }
+.sr-option .form-group, .sr-event .form-group { margin-bottom: .4rem; }
+.sr-event { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: .6rem;
+  align-items: end; max-width: 420px; }
+.sr-event .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-event label { font-size: .78rem; }
+.sr-subtitle { font-weight: 700; margin: .5rem 0 .25rem; }
+.sr-option .shiny-input-container, .sr-decision-head .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-decision-head > .shiny-input-container:first-of-type { flex: 1; }
+.sr-decision-head > .shiny-input-container:last-child { flex: none; width: 150px !important; }
+.value-box-value { font-size: 1.45rem; white-space: nowrap; }
+.value-box-title { font-size: .9rem; }
+.sr-option label { font-size: .78rem; }
+.sr-icon-btn { margin-bottom: .45rem; color: #661AAE; font-size: 1.2rem; line-height: 1; }
+.sr-decision-actions { display: flex; gap: .5rem; flex-wrap: wrap; padding-top: .6rem; }
+.sr-danger { color: #C00D46; }
+.btn-outline-primary { border-radius: 999px; }
+.sr-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sr-table th { text-align: right; vertical-align: bottom; font-size: .8rem; font-weight: 600; border-bottom: 2px solid #020202; padding: .35rem .5rem; }
+.sr-table td { white-space: nowrap; text-align: right; padding: .3rem .5rem; border-bottom: 1px solid rgba(2,2,2,.08); }
+.sr-table th:nth-child(-n+2), .sr-table td:nth-child(-n+2) { text-align: left; }
+.sr-table tr.sr-sub td { font-weight: 700; border-bottom: 1px solid #661AAE; }
+.sr-table tr.sr-total td { font-weight: 800; border-top: 2px solid #020202; background: rgba(102,26,174,.07); }
+.sr-neg { color: #C00D46; }
+.sr-note { font-size: .8rem; opacity: .75; }
+@media (max-width: 640px) {
+  .sr-option { grid-template-columns: 1fr 1fr; }
+  .sr-decision-head { flex-wrap: wrap; }
+}
+"
+
+ui <- page_fluid(
+  theme = bs_theme(bg = sr$cream, fg = sr$ink, primary = sr$purple,
+                   base_font = "Bricolage Grotesque", heading_font = "Noto Serif JP"),
+  tags$head(
+    tags$link(rel = "stylesheet",
+              href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&family=Noto+Serif+JP:wght@800&display=swap"),
+    tags$style(css)
+  ),
+
+  # 1. Eingabe ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Entscheidungen")),
+    p(class = "sr-note",
+      "Je Option: Fälle und Umsatz pro Jahr sowie das zusätzliche Marktpotenzial.",
+      "Negative Umsätze bilden Risiken bzw. Verluste ab (z. B. durch eine Ablehnung)."),
+    uiOutput("editor"),
+    div(tags$button(type = "button", class = "btn btn-primary",
+                    onclick = cmd("add", 0), "+ Neue Entscheidung"))
+  ),
+
+  # 2. Zusammenfassung -------------------------------------------------------
+  layout_column_wrap(
+    width = "200px",
+    value_box("Fälle / Jahr", textOutput("vb_faelle")),
+    value_box("Umsatz / Jahr", textOutput("vb_umsatz")),
+    value_box("Marktpotenzial", textOutput("vb_potenzial")),
+    value_box("Ø Entscheidungen je Entscheider:in / Jahr", textOutput("vb_mean"))
+  ),
+  card(
+    card_header(span(class = "sr-title", "Übersicht je Entscheidung und Option")),
+    uiOutput("uebersicht")
+  ),
+
+  # 3. Analyse ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Wachstum durch Marktpotenzial")),
+    layout_column_wrap(
+      width = "200px",
+      numericInput("add_n", "Zusätzliche Entscheider:innen pro Jahr", 1, min = 0, step = 1),
+      sliderInput("jahre", "Zeithorizont (Jahre)", min = 1, max = 20, value = 10, step = 1)
+    ),
+    div(class = "sr-subtitle", "Augmentation-Implementierung"),
+    p(class = "sr-note",
+      "Ab dem angegebenen Jahr trifft jede:r Entscheider:in x % mehr Entscheidungen",
+      "(z. B. durch KI-Unterstützung). Mehrere Events wirken multiplikativ."),
+    uiOutput("events"),
+    div(tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                    onclick = cmd("add", 0, "evt"), "+ Implementierung-Event")),
+    p(class = "sr-note", style = "margin-top: 1rem;",
+      "Zusätzliche Entscheider:innen und Augmentation erhöhen die Fallzahl. Der Umsatz",
+      "je Fall bleibt gleich; zusätzlicher Umsatz kann das Marktpotenzial ausschöpfen,",
+      "aber nicht überschreiten."),
+    navset_underline(
+      nav_panel("Umsatz", plotOutput("plot_umsatz", height = "380px")),
+      nav_panel("Ausschöpfung", plotOutput("plot_ausschoepfung", height = "380px")),
+      nav_panel("Entscheidungen je Entscheider:in", plotOutput("plot_mean", height = "380px"))
+    ),
+    uiOutput("szenarien")
+  )
+)
+
+server <- function(input, output, session) {
+
+  zustand  <- reactiveVal(start_zustand)
+  struktur <- reactiveVal(0)          # zählt Strukturänderungen -> Editor neu zeichnen
+  next_id  <- local({ i <- 100; function() { i <<- i + 1; i } })
+
+  # Aktuelle Eingabewerte in den Zustand übernehmen (vor jeder Strukturänderung)
+  sync <- function() {
+    lapply(isolate(zustand()), function(d) {
+      d$name <- num(input[[paste0("d", d$id, "_name")]], d$name)
+      d$n    <- num(input[[paste0("d", d$id, "_n")]], d$n)
+      d$optionen <- lapply(d$optionen, function(o) {
+        p <- paste0("o", o$id, "_")
+        o$name      <- num(input[[paste0(p, "name")]], o$name)
+        o$faelle    <- num(input[[paste0(p, "faelle")]], o$faelle)
+        o$umsatz    <- num(input[[paste0(p, "umsatz")]], o$umsatz)
+        o$potenzial <- num(input[[paste0(p, "potenzial")]], o$potenzial)
+        o
+      })
+      d
+    })
+  }
+
+  observeEvent(input$cmd, {
+    z <- sync()
+    id <- input$cmd$id
+    pos <- which(vapply(z, `[[`, numeric(1), "id") == id)
+    switch(input$cmd$type,
+      add = {
+        z[[length(z) + 1]] <- neue_entscheidung(next_id(), c(next_id(), next_id()),
+                                                name = paste("Entscheidung", length(z) + 1))
+      },
+      copy = {
+        kopie <- z[[pos]]
+        kopie$id <- next_id()
+        kopie$name <- paste(kopie$name, "(Kopie)")
+        kopie$optionen <- lapply(kopie$optionen, function(o) { o$id <- next_id(); o })
+        z <- append(z, list(kopie), after = pos)
+      },
+      del = {
+        z[[pos]] <- NULL
+      },
+      add_opt = {
+        z[[pos]]$optionen[[length(z[[pos]]$optionen) + 1]] <-
+          neue_option(next_id(), paste("Option", length(z[[pos]]$optionen) + 1))
+      },
+      del_opt = {
+        z <- lapply(z, function(d) {
+          d$optionen <- Filter(function(o) o$id != id, d$optionen)
+          d
+        })
+      }
+    )
+    zustand(z)
+    struktur(struktur() + 1)
+  })
+
+  # ---- Augmentation-Events ---------------------------------------------------
+  events        <- reactiveVal(start_events)
+  events_struct <- reactiveVal(0)
+
+  sync_events <- function() {
+    lapply(isolate(events()), function(e) {
+      e$x <- num(input[[paste0("e", e$id, "_x")]], e$x)
+      e$y <- num(input[[paste0("e", e$id, "_y")]], e$y)
+      e
+    })
+  }
+
+  observeEvent(input$evt, {
+    ev <- sync_events()
+    if (input$evt$type == "add") {
+      letztes <- if (length(ev)) max(vapply(ev, `[[`, numeric(1), "y")) else 0
+      ev[[length(ev) + 1]] <- neues_event(next_id(), x = 10, y = letztes + 1)
+    } else {
+      ev <- Filter(function(e) e$id != input$evt$id, ev)
+    }
+    events(ev)
+    events_struct(events_struct() + 1)
+  })
+
+  output$events <- renderUI({
+    events_struct()
+    ev <- isolate(events())
+    if (length(ev) == 0) return(p(class = "sr-note", "Keine Augmentation-Implementierung definiert."))
+    tagList(lapply(ev, event_ui))
+  })
+
+  # Effizienzfaktor je Jahr t: Produkt aller Events mit Startjahr <= t
+  augmentation <- reactive({
+    events_struct()
+    ev <- events()
+    t <- 0:input$jahre
+    if (length(ev) == 0) return(rep(1, length(t)))
+    x <- vapply(ev, function(e) num(input[[paste0("e", e$id, "_x")]], e$x), numeric(1))
+    y <- vapply(ev, function(e) num(input[[paste0("e", e$id, "_y")]], e$y), numeric(1))
+    vapply(t, function(tt) prod(1 + pmax(-100, x[y <= tt]) / 100), numeric(1))
+  })
+
+  output$editor <- renderUI({
+    struktur()
+    z <- isolate(zustand())
+    if (length(z) == 0) return(p(class = "sr-note", "Noch keine Entscheidung angelegt."))
+    tagList(Map(entscheidung_ui, z, seq_along(z)))
+  })
+
+  # Live-Daten aus den Eingabefeldern (eine Zeile je Option)
+  daten <- reactive({
+    struktur()
+    z <- zustand()
+    zeilen <- lapply(seq_along(z), function(i) {
+      d <- z[[i]]
+      if (length(d$optionen) == 0) return(NULL)
+      do.call(rbind, lapply(d$optionen, function(o) {
+        p <- paste0("o", o$id, "_")
+        data.frame(
+          d_id        = d$id,
+          entscheidung = num(input[[paste0("d", d$id, "_name")]], d$name),
+          n           = max(1, num(input[[paste0("d", d$id, "_n")]], d$n)),
+          option      = num(input[[paste0(p, "name")]], o$name),
+          faelle      = max(0, num(input[[paste0(p, "faelle")]], o$faelle)),
+          umsatz      = num(input[[paste0(p, "umsatz")]], o$umsatz),
+          potenzial   = num(input[[paste0(p, "potenzial")]], o$potenzial)
+        )
+      }))
+    })
+    do.call(rbind, zeilen)
+  })
+
+  # Je Entscheidung: Fälle und Entscheider:innen
+  je_entscheidung <- reactive({
+    df <- daten()
+    req(!is.null(df), nrow(df) > 0)
+    agg <- aggregate(cbind(faelle, umsatz, potenzial) ~ d_id + entscheidung + n, df, sum)
+    agg[match(unique(df$d_id), agg$d_id), ]
+  })
+
+  output$vb_faelle    <- renderText(fmt(sum(daten()$faelle)))
+  output$vb_umsatz    <- renderText(eur(sum(daten()$umsatz)))
+  output$vb_potenzial <- renderText(eur(sum(daten()$potenzial)))
+  output$vb_mean      <- renderText({
+    e <- je_entscheidung()
+    fmt(sum(e$faelle) / sum(e$n), 1)
+  })
+
+  output$uebersicht <- renderUI({
+    df <- daten()
+    if (is.null(df) || nrow(df) == 0) return(p(class = "sr-note", "Keine Daten."))
+    e <- je_entscheidung()
+    zelle_eur <- function(x) tags$td(class = if (x < 0) "sr-neg", eur(x))
+    je_fall   <- function(u, f) if (f > 0) eur(u / f) else "–"
+
+    zeilen <- list()
+    for (i in seq_len(nrow(e))) {
+      sub <- df[df$d_id == e$d_id[i], ]
+      for (j in seq_len(nrow(sub))) {
+        zeilen[[length(zeilen) + 1]] <- tags$tr(
+          tags$td(if (j == 1) sub$entscheidung[j]), tags$td(sub$option[j]),
+          tags$td(fmt(sub$faelle[j])),
+          tags$td(pct(sub$faelle[j] / e$faelle[i])),
+          zelle_eur(sub$umsatz[j]), tags$td(je_fall(sub$umsatz[j], sub$faelle[j])),
+          zelle_eur(sub$potenzial[j]), tags$td(""), tags$td("")
+        )
+      }
+      zeilen[[length(zeilen) + 1]] <- tags$tr(class = "sr-sub",
+        tags$td(""), tags$td("Summe"),
+        tags$td(fmt(e$faelle[i])), tags$td(""),
+        zelle_eur(e$umsatz[i]), tags$td(je_fall(e$umsatz[i], e$faelle[i])),
+        zelle_eur(e$potenzial[i]),
+        tags$td(fmt(e$n[i])), tags$td(fmt(e$faelle[i] / e$n[i], 1))
+      )
+    }
+    zeilen[[length(zeilen) + 1]] <- tags$tr(class = "sr-total",
+      tags$td("Gesamt"), tags$td(""),
+      tags$td(fmt(sum(e$faelle))), tags$td(""),
+      zelle_eur(sum(e$umsatz)), tags$td(je_fall(sum(e$umsatz), sum(e$faelle))),
+      zelle_eur(sum(e$potenzial)),
+      tags$td(fmt(sum(e$n))), tags$td(fmt(sum(e$faelle) / sum(e$n), 1))
+    )
+
+    div(style = "overflow-x: auto;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Entscheidung"), tags$th("Option"), tags$th("Fälle / Jahr"),
+          tags$th("Anteil"), tags$th("Umsatz / Jahr"), tags$th("Umsatz je Fall"),
+          tags$th("Marktpotenzial"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+
+  # ---- Wachstumsszenarien ---------------------------------------------------
+  # Faktor f skaliert die Fallzahl; der Zusatzumsatz U*(f-1) wird je Option
+  # auf das Intervall zwischen 0 und dem Marktpotenzial begrenzt.
+  szenario <- reactive({
+    df <- daten()
+    req(!is.null(df), nrow(df) > 0)
+    e  <- je_entscheidung()
+    t <- 0:input$jahre
+    # zusätzliche Entscheider:innen verteilen sich anteilig auf alle Entscheidungen
+    n_fak <- (sum(e$n) + max(0, num(input$add_n)) * t) / sum(e$n)
+    eff   <- augmentation()
+    eins  <- rep(1, length(t))
+
+    faktoren <- list(
+      "Mehr Entscheider:innen" = list(n = n_fak, eff = eins),
+      "Augmentation"           = list(n = eins,  eff = eff),
+      "Kombination"            = list(n = n_fak, eff = eff)
+    )
+
+    do.call(rbind, Map(function(f, name) {
+      fak <- f$n * f$eff
+      werte <- t(vapply(fak, function(k) {
+        zusatz <- pmin(pmax(df$umsatz * (k - 1), pmin(0, df$potenzial)), pmax(0, df$potenzial))
+        anteil <- ifelse(df$umsatz != 0, zusatz / df$umsatz, 0)
+        c(umsatz = sum(df$umsatz + zusatz),
+          zusatz = sum(zusatz),
+          faelle = sum(df$faelle * (1 + anteil)))
+      }, numeric(3)))
+      data.frame(szenario = name, jahr = t, werte,
+                 entscheider = sum(e$n) * f$n)
+    }, faktoren, names(faktoren)))
+  })
+
+  potenzial_gesamt <- reactive(sum(daten()$potenzial))
+
+  output$plot_umsatz <- renderPlot({
+    s <- szenario()
+    s$szenario <- factor(s$szenario, levels = names(farben))
+    ist <- sum(daten()$umsatz)
+    ggplot(s, aes(jahr, umsatz, colour = szenario)) +
+      geom_hline(yintercept = ist, colour = "grey55") +
+      geom_hline(yintercept = ist + potenzial_gesamt(), colour = sr$ink, linetype = "dashed") +
+      annotate("text", x = 0, y = ist + potenzial_gesamt(), label = "Umsatz + Marktpotenzial",
+               hjust = 0, vjust = -0.6, size = 3.6) +
+      annotate("text", x = 0, y = ist, label = "Ist", hjust = 0, vjust = 1.6, size = 3.6,
+               colour = "grey40") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_x_continuous(breaks = scales::breaks_pretty()) +
+      scale_y_continuous(labels = function(x) fmt(x / 1e3)) +
+      labs(title = "Umsatz pro Jahr je Szenario", x = "Jahr", y = "Tsd. €") +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_ausschoepfung <- renderPlot({
+    s <- szenario()
+    s$szenario <- factor(s$szenario, levels = names(farben))
+    validate(need(potenzial_gesamt() != 0, "Bitte ein Marktpotenzial eingeben."))
+    ggplot(s, aes(jahr, zusatz / potenzial_gesamt(), colour = szenario)) +
+      geom_hline(yintercept = 1, colour = sr$ink, linetype = "dashed") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = function(x) paste(fmt(x * 100), "%"), limits = c(0, NA)) +
+      labs(title = "Ausgeschöpftes Marktpotenzial", x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_mean <- renderPlot({
+    s <- szenario()
+    s$szenario <- factor(s$szenario, levels = names(farben))
+    ggplot(s, aes(jahr, faelle / entscheider, colour = szenario)) +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = fmt) +
+      labs(title = "Ø Entscheidungen je Entscheider:in und Jahr",
+           subtitle = "Sinkt der Wert, ist das Marktpotenzial ausgeschöpft (freie Kapazität).",
+           x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$szenarien <- renderUI({
+    s <- szenario()
+    pot <- potenzial_gesamt()
+    zeilen <- lapply(names(farben), function(name) {
+      x <- s[s$szenario == name, ]
+      ende <- x[nrow(x), ]
+      voll <- if (pot != 0) x$jahr[which(x$zusatz / pot >= 0.999)] else integer(0)
+      tags$tr(
+        tags$td(span(style = paste0("color:", farben[[name]], "; font-weight:700;"), name)),
+        tags$td(if (length(voll)) paste("Jahr", voll[1]) else "nicht im Zeitraum"),
+        tags$td(eur(ende$umsatz)), tags$td(eur(ende$zusatz)),
+        tags$td(pct(if (pot != 0) ende$zusatz / pot else NA)),
+        tags$td(fmt(ende$entscheider, 1)),
+        tags$td(fmt(ende$faelle / ende$entscheider, 1))
+      )
+    })
+    div(style = "overflow-x: auto; margin-top: 1rem;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Szenario"), tags$th("Potenzial ausgeschöpft"),
+          tags$th(paste("Umsatz Jahr", input$jahre)), tags$th("Zusatzumsatz"),
+          tags$th("Ausschöpfung"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+}
+
+shinyApp(ui, server)
+```
+
+
+
+
+
+
+

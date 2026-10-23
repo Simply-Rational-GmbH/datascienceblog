@@ -2,9 +2,11 @@
   {
     "listing": "/index.html",
     "items": [
-      "/posts/defensivedecision/index.html",
-      "/posts/underwriter_llm/index.html",
-      "/posts/opensource_credits/index.html"
+      "/posts/261023_Entscheidungsrechner/index.html",
+      "/posts/261020_Unstatistik-AI/index.html",
+      "/posts/261001_defensivedecision/index.html",
+      "/posts/260918_underwriter_llm/index.html",
+      "/posts/260917_opensource_credits/index.html"
     ]
   }
 ]

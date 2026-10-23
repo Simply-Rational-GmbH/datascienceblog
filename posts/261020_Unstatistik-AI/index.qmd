@@ -1,0 +1,55 @@
+---
+title: "Unstatistiken "
+author:
+  - name: Majid Eismann
+    email: majid.eismann@simplyrational.de
+date: 2026-10-20
+categories: [Unstatistik, AI]
+execute:
+  freeze: false
+  echo: false
+  warn: false
+  error: false
+bibliography: grateful-refs.bib
+csl: apa
+filters:
+  - shinylive
+---
+
+```{r}
+# comment
+```
+
+## TL;DR
+
+
+
+## Anwendungsfall
+
+## Hintergrund
+
+
+
+## Methoden 
+
+
+## Ergebnisse
+
+1. Energieverbrauch 
+
+https://www.intelligence-per-watt.ai
+https://arxiv.org/abs/2511.07885
+https://scalingintelligence.stanford.edu/pubs/ipw/
+
+2. Benchmarking 
+
+3. Lerngeschwindigkeit
+
+4. Tokens 
+
+
+
+
+
+
+

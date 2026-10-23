@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -37,14 +40,14 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0a331cfb68345ec576c40a9fdbb8f93e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "Keine Treffer",
@@ -70,9 +73,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-project','listing-lang','listing-format','listing-language','listing-website','listing-engines','listing-freeze','listing-title-block-banner','listing-title','listing-author','listing-date','listing-categories','listing-image','listing-execute','listing-bibliography','listing-csl','listing-path','listing-outputHref','listing-date-modified','listing-description','listing-filename','listing-file-modified','listing-reading-time','listing-word-count','listing-filters',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
+      valueNames: ['listing-project','listing-lang','listing-format','listing-language','listing-website','listing-engines','listing-freeze','listing-title-block-banner','listing-title','listing-author','listing-date','listing-categories','listing-execute','listing-bibliography','listing-csl','listing-filters','listing-path','listing-outputHref','listing-date-modified','listing-description','listing-filename','listing-file-modified','listing-reading-time','listing-word-count','listing-image',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-project","listing-lang","listing-format","listing-language","listing-website","listing-engines","listing-freeze","listing-title-block-banner","listing-title","listing-author","listing-date","listing-categories","listing-image","listing-execute","listing-bibliography","listing-csl","listing-path","listing-outputHref","listing-date-modified","listing-description","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-filters"],
+      searchColumns: ["listing-project","listing-lang","listing-format","listing-language","listing-website","listing-engines","listing-freeze","listing-title-block-banner","listing-title","listing-author","listing-date","listing-categories","listing-execute","listing-bibliography","listing-csl","listing-filters","listing-path","listing-outputHref","listing-date-modified","listing-description","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-image"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -91,7 +94,7 @@ ul.task-list li input[type="checkbox"] {
   </script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -166,7 +169,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(3)</span></div><div class="category" data-category="Q1lB">CYA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGFua3NhZ3VuZw==">Danksagung <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGVjaXNpb24lMjBFeGNlbGxlbmNl">Decision Excellence <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGVmZW5zaXZlcyUyMEVudHNjaGVpZGVu">Defensives Entscheiden <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RW50c2NoZWlkdW5n">Entscheidung <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TExN">LLM <span class="quarto-category-count">(1)</span></div><div class="category" data-category="T3BlbnNvdXJjZQ==">Opensource <span class="quarto-category-count">(1)</span></div><div class="category" data-category="VW5kZXJ3cml0aW5n">Underwriting <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(5)</span></div><div class="category" data-category="QUk=">AI <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Q1lB">CYA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGFua3NhZ3VuZw==">Danksagung <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGVjaXNpb24lMjBFeGNlbGxlbmNl">Decision Excellence <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGVmZW5zaXZlcyUyMEVudHNjaGVpZGVu">Defensives Entscheiden <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RW50c2NoZWlkdW5n">Entscheidung <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RXJmYWhydW5nc21hbmFnZW1lbnQ=">Erfahrungsmanagement <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RXhwZXJ0KmlubmVu">Expert*innen <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TExN">LLM <span class="quarto-category-count">(1)</span></div><div class="category" data-category="T3BlbnNvdXJjZQ==">Opensource <span class="quarto-category-count">(1)</span></div><div class="category" data-category="VW5kZXJ3cml0aW5n">Underwriting <span class="quarto-category-count">(1)</span></div><div class="category" data-category="VW5zdGF0aXN0aWs=">Unstatistik <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
 <main class="content page-columns page-full column-body" id="quarto-document-content">
 
@@ -213,13 +216,69 @@ window.Quarto = {
 <div class="quarto-listing quarto-listing-container-custom" id="listing-listing">
 <div class="list quarto-listing-default sr-timeline">
 
-<article class="quarto-post sr-post" data-index="0" data-categories="RGVjaXNpb24lMjBFeGNlbGxlbmNlJTJDQ1lBJTJDRGVmZW5zaXZlcyUyMEVudHNjaGVpZGVu" data-listing-date-sort="1790805600000" data-listing-file-modified-sort="1791380395660" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1066">
+<article class="quarto-post sr-post" data-index="0" data-categories="RXJmYWhydW5nc21hbmFnZW1lbnQlMkNFbnRzY2hlaWR1bmclMkNFeHBlcnQqaW5uZW4=" data-listing-date-sort="1792706400000" data-listing-file-modified-sort="1792759357458" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="22" data-listing-word-count-sort="4296">
+  <div class="sr-post-meta">
+    <div class="listing-date">Okt. 23, 2026</div>
+    <div class="listing-author">Majid Eismann</div>
+  </div>
+  <div class="sr-post-body">
+    <h3 class="no-anchor listing-title"><a href="./posts/261023_Entscheidungsrechner/index.html" class="no-external">Expert*innen Entscheidungen</a></h3>
+    
+    <div class="listing-categories">
+      
+      <div class="listing-category" onclick="window.quartoListingCategory('RXJmYWhydW5nc21hbmFnZW1lbnQ='); return false;">Erfahrungsmanagement</div>
+      
+      <div class="listing-category" onclick="window.quartoListingCategory('RW50c2NoZWlkdW5n'); return false;">Entscheidung</div>
+      
+      <div class="listing-category" onclick="window.quartoListingCategory('RXhwZXJ0KmlubmVu'); return false;">Expert*innen</div>
+      
+    </div>
+    
+    
+    <div class="listing-description">
+
+</div>
+    
+    <a class="sr-read-more no-external" href="./posts/261023_Entscheidungsrechner/index.html">Read More</a>
+  </div>
+  <a class="sr-post-image no-external" href="./posts/261023_Entscheidungsrechner/index.html" tabindex="-1" aria-hidden="true">
+    
+  </a>
+</article>
+
+<article class="quarto-post sr-post" data-index="1" data-categories="VW5zdGF0aXN0aWslMkNBSQ==" data-listing-date-sort="1792447200000" data-listing-file-modified-sort="1792498666060" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="14">
+  <div class="sr-post-meta">
+    <div class="listing-date">Okt. 20, 2026</div>
+    <div class="listing-author">Majid Eismann</div>
+  </div>
+  <div class="sr-post-body">
+    <h3 class="no-anchor listing-title"><a href="./posts/261020_Unstatistik-AI/index.html" class="no-external">Unstatistiken</a></h3>
+    
+    <div class="listing-categories">
+      
+      <div class="listing-category" onclick="window.quartoListingCategory('VW5zdGF0aXN0aWs='); return false;">Unstatistik</div>
+      
+      <div class="listing-category" onclick="window.quartoListingCategory('QUk='); return false;">AI</div>
+      
+    </div>
+    
+    
+    <div class="listing-description">https://www.intelligence-per-watt.ai https://arxiv.org/abs/2511.07885 https://scalingintelligence.stanford.edu/pubs/ipw/</div>
+    
+    <a class="sr-read-more no-external" href="./posts/261020_Unstatistik-AI/index.html">Read More</a>
+  </div>
+  <a class="sr-post-image no-external" href="./posts/261020_Unstatistik-AI/index.html" tabindex="-1" aria-hidden="true">
+    
+  </a>
+</article>
+
+<article class="quarto-post sr-post" data-index="2" data-categories="RGVjaXNpb24lMjBFeGNlbGxlbmNlJTJDQ1lBJTJDRGVmZW5zaXZlcyUyMEVudHNjaGVpZGVu" data-listing-date-sort="1790805600000" data-listing-file-modified-sort="1791380395660" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1066">
   <div class="sr-post-meta">
     <div class="listing-date">Okt. 1, 2026</div>
     <div class="listing-author">Majid Eismann</div>
   </div>
   <div class="sr-post-body">
-    <h3 class="no-anchor listing-title"><a href="./posts/defensivedecision/index.html" class="no-external">Einfluss von defensivem Entscheiden</a></h3>
+    <h3 class="no-anchor listing-title"><a href="./posts/261001_defensivedecision/index.html" class="no-external">Einfluss von defensivem Entscheiden</a></h3>
     
     <div class="listing-categories">
       
@@ -234,20 +293,20 @@ window.Quarto = {
     
     <div class="listing-description"><span class="citation" data-cites="artinger2025CopingWithUncertainty">FM Artinger (2025)</span> zeigt in einer empirischen Untersuchung, dass 36% der Entscheidungen von Kolleg*innen in einer Befragung als defensiv eingeschätzt wurden. Weiter wurde in…</div>
     
-    <a class="sr-read-more no-external" href="./posts/defensivedecision/index.html">Read More</a>
+    <a class="sr-read-more no-external" href="./posts/261001_defensivedecision/index.html">Read More</a>
   </div>
-  <a class="sr-post-image no-external" href="./posts/defensivedecision/index.html" tabindex="-1" aria-hidden="true">
+  <a class="sr-post-image no-external" href="./posts/261001_defensivedecision/index.html" tabindex="-1" aria-hidden="true">
     
   </a>
 </article>
 
-<article class="quarto-post sr-post" data-index="1" data-categories="RW50c2NoZWlkdW5nJTJDVW5kZXJ3cml0aW5nJTJDTExN" data-listing-date-sort="1789682400000" data-listing-file-modified-sort="1791380395667" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1191">
+<article class="quarto-post sr-post" data-index="3" data-categories="RW50c2NoZWlkdW5nJTJDVW5kZXJ3cml0aW5nJTJDTExN" data-listing-date-sort="1789682400000" data-listing-file-modified-sort="1792162553553" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1299">
   <div class="sr-post-meta">
     <div class="listing-date">Sept. 18, 2026</div>
     <div class="listing-author">Majid Eismann</div>
   </div>
   <div class="sr-post-body">
-    <h3 class="no-anchor listing-title"><a href="./posts/underwriter_llm/index.html" class="no-external">Entscheidungsqualität von LLMs im Underwriting</a></h3>
+    <h3 class="no-anchor listing-title"><a href="./posts/260918_underwriter_llm/index.html" class="no-external">Entscheidungsqualität von LLMs im Underwriting</a></h3>
     
     <div class="listing-categories">
       
@@ -260,24 +319,24 @@ window.Quarto = {
     </div>
     
     
-    <div class="listing-description">Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining…<strong></strong></div>
+    <div class="listing-description">Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining…</div>
     
-    <a class="sr-read-more no-external" href="./posts/underwriter_llm/index.html">Read More</a>
+    <a class="sr-read-more no-external" href="./posts/260918_underwriter_llm/index.html">Read More</a>
   </div>
-  <a class="sr-post-image no-external" href="./posts/underwriter_llm/index.html" tabindex="-1" aria-hidden="true">
+  <a class="sr-post-image no-external" href="./posts/260918_underwriter_llm/index.html" tabindex="-1" aria-hidden="true">
     
-    <img src="./posts/underwriter_llm/ce7ec2a6-c03d-4500-989b-bfef3053370e.png" alt="" loading="lazy">
+    <img src="./posts/260918_underwriter_llm/ce7ec2a6-c03d-4500-989b-bfef3053370e.png" alt="" loading="lazy">
     
   </a>
 </article>
 
-<article class="quarto-post sr-post" data-index="2" data-categories="T3BlbnNvdXJjZSUyQ0RhbmtzYWd1bmc=" data-listing-date-sort="1789596000000" data-listing-file-modified-sort="1791380395661" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="117">
+<article class="quarto-post sr-post" data-index="4" data-categories="T3BlbnNvdXJjZSUyQ0RhbmtzYWd1bmc=" data-listing-date-sort="1789596000000" data-listing-file-modified-sort="1792758653764" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="117">
   <div class="sr-post-meta">
     <div class="listing-date">Sept. 17, 2026</div>
     <div class="listing-author">Majid Eismann</div>
   </div>
   <div class="sr-post-body">
-    <h3 class="no-anchor listing-title"><a href="./posts/opensource_credits/index.html" class="no-external">Open Source</a></h3>
+    <h3 class="no-anchor listing-title"><a href="./posts/260917_opensource_credits/index.html" class="no-external">Open Source</a></h3>
     
     <div class="listing-categories">
       
@@ -290,11 +349,11 @@ window.Quarto = {
     
     <div class="listing-description">Simply Rational und das Data Science Team möchten sich explizit bei der Open Source Community für ihre Arbeit bedanken. Ohne eure Arbeit wäre die Erstellung dieses Blogs…</div>
     
-    <a class="sr-read-more no-external" href="./posts/opensource_credits/index.html">Read More</a>
+    <a class="sr-read-more no-external" href="./posts/260917_opensource_credits/index.html">Read More</a>
   </div>
-  <a class="sr-post-image no-external" href="./posts/opensource_credits/index.html" tabindex="-1" aria-hidden="true">
+  <a class="sr-post-image no-external" href="./posts/260917_opensource_credits/index.html" tabindex="-1" aria-hidden="true">
     
-    <img src="./posts/opensource_credits/oss-jenga-thanks.png" alt="" loading="lazy">
+    <img src="./posts/260917_opensource_credits/oss-jenga-thanks.png" alt="" loading="lazy">
     
   </a>
 </article>

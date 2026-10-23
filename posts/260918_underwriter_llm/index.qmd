@@ -1,0 +1,142 @@
+---
+title: "Entscheidungsqualität von LLMs im Underwriting"
+author:
+  - name: Majid Eismann
+    email: majid.eismann@simplyrational.de
+date: 2026-09-18
+categories: [Entscheidung, Underwriting, LLM]
+image: "ce7ec2a6-c03d-4500-989b-bfef3053370e.png"
+execute:
+  echo: false
+  warn: false
+  error: false
+bibliography: references.bib
+csl: apa
+---
+
+```{r setup}
+source(paste0(simplyR::mypath(), "/datascienceblog_analysis/260916_ME_UnderwirtingLLM.R"))
+```
+
+## TL;DR
+
+Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. @maistry2025 zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining auf die Arbeitsqualität bei Underwriterinnen. Die zehn wissenschaftlich belegten Heuristiken wurden mit gängigen LLM-Modellen über Prompting evaluiert. 
+LLMs, die keine Heuristiken nutzen bewerten die Versicherungsfälle im Schnitt in `r overall_results_aggregated[Group=="LLM" & Instruktion == "ohne Heuristik", report]` richtig. Durch die Anwendung von Heutistiken bewerten die LLMs im Schnitt `r overall_results_aggregated[Group=="LLM" & Instruktion == "mit Heuristik", report]` richtig. Zum Vergleich: erfahrene Underwriter\*innen bewerten unter der Verwendung von Heursitiken im Schnitt `r overall_results_aggregated[Group=="Underwriter" & Instruktion == "mit Heuristik", report]` richtig.
+
+## Anwendungsfall
+
+Ein Versicherungsunternehmen möchte für seinen Kernprozess, das Underwriting, Large Language Models (LLMs) einsetzen. Die LLMs werden **nicht** mit Unternehmensdaten trainiert. Stattdessen werden die Maistry-Regeln dem Prompt einfach als Instruktion hinzugefügt. Sie stehen stellvertretend für Regeln und Wissen, die im Unternehmen bereits vorhanden sind. Damit ist der niedrigschwelligste Anwendungsfall für den Einsatz von LLMs abgebildet.
+
+## Hintergrund
+
+Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft, weil hier über Annahme, Ablehnung und Preis eines Risikos entschieden wird. Jede einzelne Underwriting-Entscheidung wirkt sich unmittelbar auf das Verhältnis von Prämieneinnahmen zu übernommenem Risiko aus, weshalb systematische Fehleinschätzungen sich über das gesamte Portfolio hinweg verstärken und schnell zu einer Schieflage führen können. Gerade weil diese Entscheidungen oft unter Unsicherheit und mit unvollständigen Informationen getroffen werden müssen, hängt die Qualität des Underwritings maßgeblich davon ab, wie gut Underwriter:innen Urteilsfehler wie Selbstüberschätzung oder Verzerrungen in der Risikobewertung erkennen und vermeiden.
+
+@maistry2025 untersuchen, ob sich professionelle Urteilsfähigkeit im Underwriting durch ein Training in Heuristiken beschleunigt entwickeln lässt, statt allein auf jahrelange Erfahrung zu setzen.In einem quasi-experimentellen Design mit 220 Underwriter\*innen unterschiedlicher Erfahrungsstufen erhielt eine Trainingsgruppe ein skriptbasiertes Training, das typische Situationsmuster und daraus abgeleitete Entscheidungsregeln aus Interviews mit erfahrenen Underwriter:innen vermittelte, während eine aktive Kontrollgruppe zum Vergleich diente. Die Ergebnisse zeigen, dass das Training die Entscheidungsqualität (Genauigkeit und Konsistenz) messbar verbesserte und dabei besonders Berufsanfänger\*innen zugutekam – ein Beleg dafür, dass Heuristiken unter Unsicherheit als wirksame Entscheidungsstrategien fungieren und den Aufbau von Expertise gezielt beschleunigen können.
+
+Dieser Post untersucht, inwieweit die von @maistry2025 extrahierten Heuristiken eine einfache Nutzung von LLMs verbessern können, indem die Heuristiken als Instruktion im Prompt verwendet werden.
+
+## Methoden 
+
+Das Vorgehen der Analyse ist als Flussdiagramm zusammengefasst. Die Prompts bestehen aus einer einfachen Instruktion die Versicherungsfälle als Underwriter zu ihrer Versicherbarkeit zu bewerten. Die zwei Versicherungsfälle werden jeweils mit und ohne Heuristik von den LLMs geprüft. 
+Zusätzlich wird einmal mit und ohne Systemprompt gerechnet. Ein System-Prompt ist eine Anweisung an das Sprachmodell, die vor dem eigentlichen Gespräch steht. Sie legt fest, wie sich das Modell verhalten soll, und gilt für alle folgenden Nachrichten. Hier wurde instruiert die Rolle des Underwriters in einem Verscherungsunternehmen einzunehmen. Laya wurde hat keinen Systemprompt und wurde dementsprechend ohne Systemprompt getestet. 
+
+Korrekte Entscheidungen wurden über die 10 Wiederholung je Bedingung ausgezählt und über alle Modelle aufsummiert. 
+
+```{mermaid method-flow}
+flowchart TD
+    A["2 Versicherungsfälle<br/>(manuell überarbeitete Dokuemnte aus Claude 5.5)"]
+
+    A --> B["Prompt mit Heursitiken"]
+    A --> C["Prompt ohne Heursitiken"]
+
+    B --> B1["Mit System-Prompt"]
+    B --> B2["Ohne System-Prompt"]
+    C --> C1["Mit System-Prompt"]
+    C --> C2["Ohne System-Prompt"]
+
+    B1 --> R1["10 Wiederholungen<br/>je LLM-Modell und Fall"]
+    B2 --> R2["10 Wiederholungen<br/>je LLM-Modell und Fall"]
+    C1 --> R3["10 Wiederholungen<br/>je LLM-Modell und Fall"]
+    C2 --> R4["10 Wiederholungen<br/>je LLM-Modell und Fall"]
+```
+
+Es wurden `r used_models[, .N]` LLM ausgewertet:  
+
+```{r model-desc}
+#| output: asis
+cat(paste0("- ", str_to_title(sort(used_models$`LLM Model`))), sep = "\n")
+```
+
+Insgesamt haben @maistry2025 20 Versicherungsbeispiele für ihre Studie untersucht. Zwei Beispiele werden in der Studie direkt beschrieben, die für diese Analyse wiederverwendet wurden. Der erste Fall bezieht sich auf die [Versicherung einer Ehe](./insure_marriage.pdf) und der zweite Fall auf die Versicherung gegen [SARS-CoV-2](./insure_covid.pdf). Die verwendeten fiktiven Anträge, die von den LLM-Modellen beurteilt wurden, können über die Links eingesehen werden.
+
+## Ergebnisse
+
+LLMs, die keine Heuristiken nutzen bewerten die Versicherungsfälle im Schnitt in ** `r overall_results_aggregated[Group=="LLM" & Instruktion == "ohne Heuristik", report]`** richtig (`r overall_results_aggregated[Group=="LLM" & Instruktion == "ohne Heuristik", round(Trefferquote,2)*100]`%). Durch die Anwendung von Heuristiken bewerten die LLMs im Schnitt ** `r overall_results_aggregated[Group=="LLM" & Instruktion == "mit Heuristik", report]`** richtig (`r overall_results_aggregated[Group=="LLM" & Instruktion == "mit Heuristik", round(Trefferquote,2)*100]`%). Zum Vergleich: erfahrene Underwriter\*innnen bewerten unter der Verwendung von Heursitiken im Schnitt ** `r overall_results_aggregated[Group=="Underwriter" & Instruktion == "mit Heuristik", report]`** richtig (`r overall_results_aggregated[Group=="Underwriter" & Instruktion == "mit Heuristik", round(Trefferquote,2)*100]`%). 
+
+```{r result-overall}
+ggplot(overall_results_aggregated) +
+    aes(
+        x = `Group`,
+        y = Trefferquote,
+        fill = `Instruktion`
+    ) +
+    geom_col(position = position_dodge(width = 0.9)) +
+    geom_text(
+        aes(label = scales::percent(Trefferquote, accuracy = 0.1)),
+        position = position_dodge(width = 0.9),
+        vjust = -0.5,
+        size = 7,            # ~20 pt (geom_text size is in mm; pt ≈ size × 2.85)
+        fontface = "bold"
+    ) +
+    scale_fill_manual(
+        values = c(
+            "mit Heuristik" = "#661AAE",
+            "ohne Heuristik" = "#1AA7B4"
+        )
+    ) +
+    scale_x_discrete(
+        labels = function(x) ifelse(x == "LLM", "LLM*", x)
+    ) +
+    scale_y_continuous(
+        labels = scales::percent,
+        expand = expansion(mult = c(0, 0.12))
+    ) +
+    labs(
+        title = "Underwriter*in im Vergleich zu LLMs",
+        subtitle = "Trefferquote Underwriter*in aus Maistry (2012) und\nLLMs aus Simply Rational Simulation",
+        caption = "* Simulation enthält nur 2 der 20 Versicherungsfälle",
+        x = NULL,
+        y = "Trefferquoten in Prozent",
+        fill = NULL
+    ) +
+    theme(
+        text = element_text(size = 20),
+        axis.text = element_text(size = rel(1)),
+        axis.text.x = element_text(size = rel(1.1), face = "bold"),
+        plot.title = element_text(face = "bold", size = rel(1.3)),
+        plot.subtitle = element_text(size = rel(0.85), margin = margin(b = 15)),
+        plot.caption = element_text(hjust = 0, size = rel(0.75)),
+        plot.title.position = "plot",
+        plot.caption.position = "plot",
+        legend.position = "top",
+        legend.justification = "left",
+        plot.margin = margin(15, 20, 15, 15)
+    )
+```
+
+### Details
+
+Gemma-3-Ergebniss wurden von den Ergebnissen ausgeschlossen, da das Modell starke Interpretationsschwierigkeiten mit den Fallbeschreibungen hat und falsche Schlüsse zieht. Der Rückgabewert des Modells ist zwar immer die Entscheidung, nicht zu versichern, diese beruht jedoch auf Fehlinterpretationen (siehe Beispiel). 
+
+```{r gemma3-sample}
+#| results: asis
+cat(data_raw_llm[
+   `chat_result_hash` == "c3e8c579cc1884c6e1da0a82114fec055f938a9b508267b9ecbdec8756f887a8",
+   sprintf(
+  '<details>\n<summary>Beispiel für gemma3 Fehlinterpretation des Fallbeispiels</summary>\n\n<blockquote>\n%s\n<footer>--- <cite>%s</cite></footer>\n</blockquote>\n\n</details>\n',
+  htmltools::htmlEscape(chat_result),
+  htmltools::htmlEscape(`LLM Model`)
+)])
+```
+
+Sie möchten mehr zu dem Thema erfahren oder haben Fragen? Kommen Sie gerne auf uns zu und schicken Sie uns eine [Nachricht](mailto:GuteEntscheidung@simplyrational.de?subject=DataScienceBlog-UnderwriterLLM).

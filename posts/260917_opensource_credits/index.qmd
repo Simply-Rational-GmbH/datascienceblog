@@ -31,7 +31,7 @@ cat(grateful::cite_packages(
     Sys.info()["sysname"],
     "Linux" = paste0("/home/", Sys.info()["user"],"/project/"),
     "Darwin" = paste0("/Users/", Sys.info()["user"], "/git/project/")
-  ), "datascienceblog/posts/opensource_credits/"),
+  ), "datascienceblog/posts/260917_opensource_credits/"),
   dependencies = T,
   include.RStudio = F,
   text.start = "Wir nutzen",

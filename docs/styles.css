@@ -223,6 +223,17 @@ body {
   margin: 0 auto 38px;
   background: var(--sr-purple);
 }
+.sr-hero-stem::before {
+  /* run up behind the fixed header so the stem always meets its purple line,
+     whatever top padding Quarto computes for the body */
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  height: 200px;
+  background: var(--sr-purple);
+}
 .sr-hero-stem::after {
   content: "";
   position: absolute;

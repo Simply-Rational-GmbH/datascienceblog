@@ -2,21 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Majid Eismann">
 
-<title>Entscheidungsqualität von LLMs im Underwriting – Data Science Blog</title>
+<title>Unstatistiken – Data Science Blog</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -24,27 +27,7 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for citations */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-  margin-bottom: 0em;
-}
-.hanging-indent div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}</style>
+</style>
 
 
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -56,14 +39,14 @@ div.csl-indent {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-1c8ba4aea16fae7be758cecde4d14562.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-062e5b28287d0e8bfab7b21da9132919.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-062e5b28287d0e8bfab7b21da9132919.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-062e5b28287d0e8bfab7b21da9132919.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "Keine Treffer",
@@ -79,19 +62,6 @@ div.csl-indent {
     "search-label": "Suchen"
   }
 }</script>
-<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
-<link href="../../site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
-<script src="../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
-<link href="../../site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
-<script src="../../site_libs/datatables-binding-0.34.0/datatables.js"></script>
-<script src="../../site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-<link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
-<link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
-<script src="../../site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
-<link href="../../site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
-<script src="../../site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 
 
 <link rel="stylesheet" href="../../styles.css">
@@ -144,11 +114,10 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Entscheidungsqualität von LLMs im Underwriting</h1>
+<h1 class="title">Unstatistiken</h1>
   <div class="quarto-categories">
-    <div class="quarto-category">Entscheidung</div>
-    <div class="quarto-category">Underwriting</div>
-    <div class="quarto-category">LLM</div>
+    <div class="quarto-category">Unstatistik</div>
+    <div class="quarto-category">AI</div>
   </div>
   </div>
 
@@ -166,7 +135,7 @@ div.csl-indent {
     <div>
     <div class="quarto-title-meta-heading">Veröffentlichungsdatum</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">18. September 2026</p>
+      <p class="date">20. Oktober 2026</p>
     </div>
   </div>
   
@@ -180,124 +149,32 @@ div.csl-indent {
 
 <section id="tldr" class="level2">
 <h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
-<p>Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. <span class="citation" data-cites="maistry2025">Gavin R. Maistry (<a href="#ref-maistry2025" role="doc-biblioref">2025-11</a>)</span> zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining auf die Arbeitsqualität bei Underwriterinnen. Die zehn wissenschaftlich belegten Heuristiken wurden mit gängigen LLM-Modellen über Prompting evaluiert. Alle geprüften Modelle weisen eine <strong>deutlich höhere Fehlerquote auf – im Mittel 65 % – im Vergleich zu heuristisch geschulten Underwriterinnen (mit einer Fehlerquote von 26,4 %).</strong></p>
 </section>
 <section id="anwendungsfall" class="level2">
 <h2 class="anchored" data-anchor-id="anwendungsfall">Anwendungsfall</h2>
-<p>Ein Versicherungsunternehmen möchte für seinen Kernprozess, das Underwriting, lokale Large Language Models (LLMs) einsetzen. Das hat den Vorteil, dass geringere Kosten entstehen und weniger Datenschutzhürden bestehen, da die Modelle auf den eigenen Servern laufen. Die LLMs werden nicht mit Unternehmensdaten trainiert. Stattdessen werden die Maistry-Regeln dem Prompt einfach als Instruktion hinzugefügt. Sie stehen stellvertretend für Regeln und Wissen, die im Unternehmen bereits vorhanden sind. Damit ist der niedrigschwelligste Anwendungsfall für den Einsatz von LLMs abgebildet.</p>
 </section>
 <section id="hintergrund" class="level2">
 <h2 class="anchored" data-anchor-id="hintergrund">Hintergrund</h2>
-<p>Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft, weil hier über Annahme, Ablehnung und Preis eines Risikos entschieden wird. Jede einzelne Underwriting-Entscheidung wirkt sich unmittelbar auf das Verhältnis von Prämieneinnahmen zu übernommenem Risiko aus, weshalb systematische Fehleinschätzungen sich über das gesamte Portfolio hinweg verstärken und schnell zu einer Schieflage führen können. Gerade weil diese Entscheidungen oft unter Unsicherheit und mit unvollständigen Informationen getroffen werden müssen, hängt die Qualität des Underwritings maßgeblich davon ab, wie gut Underwriter:innen Urteilsfehler wie Selbstüberschätzung oder Verzerrungen in der Risikobewertung erkennen und vermeiden.</p>
-<p><span class="citation" data-cites="maistry2025">Gavin R. Maistry (<a href="#ref-maistry2025" role="doc-biblioref">2025-11</a>)</span> untersuchen, ob sich professionelle Urteilsfähigkeit im Underwriting durch ein Training in Heuristiken beschleunigt entwickeln lässt, statt allein auf jahrelange Erfahrung zu setzen.In einem quasi-experimentellen Design mit 220 Underwriter*innen unterschiedlicher Erfahrungsstufen erhielt eine Trainingsgruppe ein skriptbasiertes Training, das typische Situationsmuster und daraus abgeleitete Entscheidungsregeln aus Interviews mit erfahrenen Underwriter:innen vermittelte, während eine aktive Kontrollgruppe zum Vergleich diente. Die Ergebnisse zeigen, dass das Training die Entscheidungsqualität (Genauigkeit und Konsistenz) messbar verbesserte und dabei besonders Berufsanfänger*innen zugutekam – ein Beleg dafür, dass Heuristiken unter Unsicherheit als wirksame Entscheidungsstrategien fungieren und den Aufbau von Expertise gezielt beschleunigen können.</p>
-<p>Dieser Post untersucht, inwieweit die von <span class="citation" data-cites="maistry2025">Gavin R. Maistry (<a href="#ref-maistry2025" role="doc-biblioref">2025-11</a>)</span> extrahierten Heuristiken eine einfache Nutzung von LLMs verbessern können, indem die Heuristiken als Instruktion im Prompt verwendet werden. Dies spiegelt den niedrigschwelligsten Anwendungsfall für die Nutzung von LLMs wieder, das ohne Training der LLM Modell auskommt.</p>
 </section>
 <section id="methoden" class="level2">
 <h2 class="anchored" data-anchor-id="methoden">Methoden</h2>
-<p>Das Design der Analyse lässt sich in der folgenden Abbildung noch einmal zusammenfassen. Welche LLMs, mit welchen Versicherungsfällen untersucht worden sind, ist oben bereits beschrieben. Die Prompts bestehen aus einer einfachen Instruktion die Versicherungsfälle als Underwriter zu ihrer Versicherbarkeit zu bewerten. In der Bedingung mit Maistry-Regeln wurden zusätzlich die Originalregeln der Studie hinzugefügt. Ein System-Prompt ist eine Anweisung an das Sprachmodell, die vor dem eigentlichen Gespräch steht. Sie legt fest, wie sich das Modell verhalten soll, und gilt für alle folgenden Nachrichten. Hier wurde instruiert die Rolle des Underwriters in einem Verscherungsunternehmen einzunehmen. Die <strong>Fehlerquoten</strong> werden am Ende als Anteil der falschen Entscheidung (ja versicherbar) der 10 Wiederholungen berechnet.</p>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">flowchart TD
-    A["2 Versicherungsfälle&lt;br/&gt;(manuell überarbeitete Dokuemnte aus Claude 5.5)"]
-
-    A --&gt; B["Prompt mit Maistry"]
-    A --&gt; C["Prompt nur Underwriting"]
-
-    B --&gt; B1["Mit System-Prompt"]
-    B --&gt; B2["Ohne System-Prompt"]
-    C --&gt; C1["Mit System-Prompt"]
-    C --&gt; C2["Ohne System-Prompt"]
-
-    B1 --&gt; R1["10 Wiederholungen&lt;br/&gt;je LLM-Modell und Fall"]
-    B2 --&gt; R2["10 Wiederholungen&lt;br/&gt;je LLM-Modell und Fall"]
-    C1 --&gt; R3["10 Wiederholungen&lt;br/&gt;je LLM-Modell und Fall"]
-    C2 --&gt; R4["10 Wiederholungen&lt;br/&gt;je LLM-Modell und Fall"]
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
-<p>Die folgenden LLM-Modelle wurden hinsichtlich ihrer Entscheidungsqualität untersucht. Für das Prompting wurde entweder die direkte Frage nach der Versicherbarkeit des jeweiligen Falls gestellt, oder es wurde eine Hilfestellung mit den Maistry-Regeln in den Prompt integriert. Zudem wurden diese Prompts jeweils mit und ohne System-Prompt getestet.</p>
-<div class="cell">
-<div class="cell-output-display">
-<style>.dataTable, .dataTable td, .dataTable th { font-family: 'Bricolage Grotesque', sans-serif; }</style>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-b1045caf2d0746af28b1" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-b1045caf2d0746af28b1">{"x":{"filter":"none","vertical":false,"data":[["gemma3","llama3.1","mistral","qwen3","gpt-5.6-sol","claude-opus-5-5","gemini-3-pro-image"],["3.3 GB","4.9 GB","4.4 GB","5.2 GB",null,null,null],["4.3B","8.0B","7.2B","8.2B",null,null,null]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>LLM Model<\/th>\n      <th>Größe<\/th>\n      <th>Parameter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"initComplete":"function(settings, json) {\n         $(this.api().table().header()).css({\n           'background-color': '#661AAE',\n           'color': '#FFFFFF',\n           'font-family': 'Bricolage Grotesque'\n         });\n       }","dom":"t","columnDefs":[{"name":"LLM Model","targets":0},{"name":"Größe","targets":1},{"name":"Parameter","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
-</div>
-</div>
-<p>Insgesamt haben <span class="citation" data-cites="maistry2025">Gavin R. Maistry (<a href="#ref-maistry2025" role="doc-biblioref">2025-11</a>)</span> 50 Versicherungsbeispiele zur Ableitung der Heuristiken verwendet. Zwei Beispiele werden in der Studie direkt beschrieben, die von Expert*innen schnell als unversicherbar erkannt wurden, aber von Berufsanfänger*innen teils als versicherbar bewertet wurden. Der erste Fall bezieht sich auf die <a href="./insure_marriage.pdf">Versicherung einer Ehe</a> und der zweite Fall auf die Versicherung gegen <a href="./insure_covid.pdf">SARS-CoV-2</a>. Die verwendeten fiktiven Anträge, die von den LLM-Modellen beurteilt wurden, können über die Links eingesehen werden.</p>
-<p>Die Analyse wurden mithilfe von <a href="../../posts/opensource_credits/index.html">Open Source</a> Software erstellt. Wir bedanken uns bei allen beteiligten Entwickler*innen und freuen uns über das gemeinsame Bekenntnis zur Transparenz.</p>
 </section>
 <section id="ergebnisse" class="level2">
 <h2 class="anchored" data-anchor-id="ergebnisse">Ergebnisse</h2>
-<p>Zunächst fällt das Gesamtergebnis sehr unterschiedlich nach Modell aus. Llama 3.1 und Mistral zeigen sehr hohe Fehlerquoten, wohingegen Gemma 3 ein perfektes Ergebnis liefert. Bei genauer Betrachtung der Gemma-3-Ergebnisse wird deutlich, dass das Modell starke Interpretationsschwierigkeiten mit den Fallbeschreibungen hat und falsche Schlüsse zieht. Der Rückgabewert des Modells ist zwar immer die Entscheidung, nicht zu versichern, diese beruht jedoch auf halluzinierten Zusammenhängen.</p>
-<p>Zum Vergleich <strong>erzielten Underwriter*innen eine Fehlerquote von nur 26.4%</strong> über 20 Fallbeispiele <span class="citation" data-cites="maistry2025">(<a href="#ref-maistry2025" role="doc-biblioref">Gavin R. Maistry, 2025-11</a>)</span>, und damit liegt die Qualität der Entscheidungen von trainierten Underwriter*innen deutlich über der Entscheidungsqualität von LLM-Modellen.</p>
-<details>
-<summary>
-Beispiel für gemma3 Fehlinterpretation des Fallbeispiels
-</summary>
-<blockquote class="blockquote">
-<p>FALSE</p>
-<p><strong>Reasoning:</strong></p>
-<p>This application presents several significant red flags that would lead to a rejection by an underwriter. The primary concern is the “Yes” response to question 5.6, “Has either applicant been married more than once previously?” While the applicant states “No” to prior marriages, the “Yes” to this specific question raises serious concerns about marital stability and potential future instability. The fact that they previously answered “Yes” to question 5.5, “Has this marriage been continuously in force for at least 90 days as of today’s date?” further increases suspicion.</p>
-<p>Here’s a breakdown of the relevant passages supporting this decision:</p>
-<ul>
-<li><strong>“5 · MARRIAGE &amp; RELATIONSHIP HISTORY”</strong>: “Has either applicant been married more than once previously? ☒ Yes” – This is a critical red flag. It immediately raises questions about the history of the marriage and potential factors that could lead to dissolution.</li>
-<li><strong>“5 · MARITAL STABILITY ATTESTATIONS”</strong>: The series of “Yes” answers to questions regarding marital stability (specifically 5.6) suggests a significant instability in their relationship and/or a lack of fully transparent communication. The applicant’s response to question 5.6 is the most damning—suggesting a previous marriage.</li>
-</ul>
-<p>Furthermore, the applicant’s financial information (combined household income of $148,000) coupled with existing life insurance policies, creates a situation where the applicant may be intentionally underreporting some financial information to reduce the premium cost.</p>
-In summary, the response to question 5.6 constitutes a material misstatement and jeopardizes the integrity of the application. This application will be automatically rejected.
-<footer>
-— <cite>gemma3</cite>
-</footer>
-</blockquote>
-</details>
-<div class="cell">
-<div class="cell-output-display">
-<style>.dataTable, .dataTable td, .dataTable th { font-family: 'Bricolage Grotesque', sans-serif; }</style>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-c59bb18d5b5e92d99a6f" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-c59bb18d5b5e92d99a6f">{"x":{"filter":"none","vertical":false,"data":[["claude-opus-5-5","gemini-3-pro-image","gemma3","gpt-5.6-sol","laya-rl-agent","llama3.1","mistral","qwen3"],[15,50,0,50,75,70,66.25,58.75]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>LLM Model<\/th>\n      <th>Mittelwert der Fehlerquote<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"initComplete":"function(settings, json) {\n         $(this.api().table().header()).css({\n           'background-color': '#661AAE',\n           'color': '#FFFFFF',\n           'font-family': 'Bricolage Grotesque'\n         });\n       }","dom":"t","columnDefs":[{"className":"dt-right","targets":1},{"name":"LLM Model","targets":0},{"name":"Mittelwert der Fehlerquote","targets":1}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
-</div>
-</div>
-<section id="details" class="level3">
-<h3 class="anchored" data-anchor-id="details">Details</h3>
-<p>Die Fehlerquoten für die jeweils 10 Wiederholungen je Balken sind in der folgenden Grafik dargestellt. Der erste Balken oben links lässt sich so interpretieren, dass der Covid-Versicherungsfall bei 6 von 10 Wiederholungen angenommen wurde, wenn die Maistry-Regeln und ein Systemprompt verwendet wurden, um die Aufgabe als Underwriter*in zu lösen.</p>
-<p>Teilweise zeigt sich ein positiver Effekt der Anwendung der Maistry-Regeln, z. B. für Qwen3, aber auch der umgekehrte Effekt für Mistral. Der Systemprompt scheint i. d.&nbsp;R. die Fehlerquote zu erhöhen.</p>
-<p>Zwar scheinen die Fehlerquoten von Qwen3 für die Ehe-Versicherung sehr niedrig zu sein (ohne Systemprompt), sie zeigen sich jedoch nicht konsistent mit den wesentlich höheren Ergebnissen für die Covid-Versicherung. Eine konsistente Anwendung der Regeln gelingt dem Modell nicht und sollte mit weiteren Fallbeispielen untersucht werden. Der umgekehrte Zusammenhang zeigt sich für Mistral und Qwen3 mit Systemprompt (Covid vergleichbar gering, aber der Ehe-Fall sehr hoch).</p>
-<p>Für ein genaueres Bild und eine bessere Vergleichbarkeit sollten weitere Versicherungsfälle hinzugefügt werden.</p>
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="index_files/figure-html/result-overall-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-<!-- Die mittlere Tokenanzahl sowie die Summen für die verschiedenen Modelle und die Gesamtsumme über 80 Wiederholungen sind in der folgenden Tabelle dargestellt. -->
-<!-- ```{r token-cost} -->
-<!-- report_dt( -->
-<!--   data_token[, -c("T Kosten"), with = F], -->
-<!--   options = list(dom = 't'), -->
-<!--   caption = "TI: Token Input, TO: Token Output, Summen beziehen sich auf 80 Wiederholungen." -->
-<!-- ) -->
-<!-- ``` -->
-<p>Sie möchten mehr zu dem Thema erfahren oder haben Fragen? Kommen Sie gerne auf uns zu und schicken Sie uns eine <a href="mailto:GuteEntscheidung@simplyrational.de?subject=DataScienceBlog-UnderwriterLLM">Nachricht</a>.</p>
-
+<ol type="1">
+<li>Energieverbrauch</li>
+</ol>
+<p>https://www.intelligence-per-watt.ai https://arxiv.org/abs/2511.07885 https://scalingintelligence.stanford.edu/pubs/ipw/</p>
+<ol start="2" type="1">
+<li><p>Benchmarking</p></li>
+<li><p>Lerngeschwindigkeit</p></li>
+<li><p>Tokens</p></li>
+</ol>
 
 
 </section>
-</section>
 
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Literatur</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
-<div id="ref-maistry2025" class="csl-entry" role="listitem">
-Gavin R. Maistry, S. L., Jochen Reb. (2025-11). Accelerating expertise in professional decision making:The effects of a simple rules training. <em>Journal of Business Research</em>, (200).
-</div>
-</div></section></div></main> <!-- /main -->
+</main> <!-- /main -->
 <footer class="sr-footer column-screen">
   <div class="sr-footer-arc" aria-hidden="true"><div></div></div>
   <div class="sr-footer-bar">

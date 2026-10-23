@@ -9,12 +9,611 @@
 <link>https://simply-rational-gmbh.github.io/datascienceblog/</link>
 <atom:link href="https://simply-rational-gmbh.github.io/datascienceblog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Simply Rational ist eine Ausgründung aus dem Max-Planck-Institut für Bildungsforschung, einer weltweit führenden Institution für die Erforschung von Entscheidungsstrategien. Co-Founder Prof. Gerd Gigerenzer ist einer der meistzitierten Psychologen weltweit. Unsere Arbeit basiert auf nobelpreisprämierten Ansätzen aus Data Science, Behavioral Science und Organisationsentwicklung. Durch die Verbindung menschlicher und künstlicher Intelligenz schaffen wir erfolgreiche Lösungen für komplexe Entscheidungssituationen.</description>
-<generator>quarto-1.9.38</generator>
-<lastBuildDate>Wed, 30 Sep 2026 22:00:00 GMT</lastBuildDate>
+<generator>quarto-1.10.18</generator>
+<lastBuildDate>Thu, 22 Oct 2026 22:00:00 GMT</lastBuildDate>
+<item>
+  <title>Expert*innen Entscheidungen</title>
+  <dc:creator>Majid Eismann</dc:creator>
+  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/261023_Entscheidungsrechner/</link>
+  <description><![CDATA[ 
+
+
+
+
+<section id="tldr" class="level2">
+
+</section>
+<section id="anwendungsfall" class="level2">
+<h2 class="anchored" data-anchor-id="anwendungsfall">Anwendungsfall</h2>
+</section>
+<section id="hintergrund" class="level2">
+<h2 class="anchored" data-anchor-id="hintergrund">Hintergrund</h2>
+</section>
+<section id="methoden" class="level2">
+<h2 class="anchored" data-anchor-id="methoden">Methoden</h2>
+</section>
+<section id="ergebnisse" class="level2">
+<h2 class="anchored" data-anchor-id="ergebnisse">Ergebnisse</h2>
+<pre class="shinylive-r" data-engine="r"><code>#| '!! shinylive warning !!': |
+#|   shinylive does not work in self-contained HTML documents.
+#|   Please set `embed-resources: false` in your metadata.
+#| standalone: true
+#| viewerHeight: 2400
+suppressPackageStartupMessages(library(shiny))
+suppressPackageStartupMessages(library(bslib))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Farben aus dem Simply-Rational-CI
+sr &lt;- list(ink = "#020202", cream = "#FFF5EB", purple = "#661AAE",
+           teal = "#1AA7B4", orange = "#EA5A0C", red = "#C00D46")
+farben &lt;- c("Mehr Entscheider:innen" = sr$teal,
+            "Augmentation"           = sr$orange,
+            "Kombination"            = sr$purple)
+
+fmt &lt;- function(x, digits = 0) {
+  format(round(x, digits), big.mark = ".", decimal.mark = ",",
+         scientific = FALSE, trim = TRUE)
+}
+eur &lt;- function(x) paste(fmt(x), "€")
+pct &lt;- function(x) ifelse(is.finite(x), paste(fmt(x * 100, 1), "%"), "–")
+num &lt;- function(x, default = 0) if (is.null(x) || is.na(x)) default else x
+
+theme_sr &lt;- function() {
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.background  = element_rect(fill = sr$cream, colour = NA),
+      panel.background = element_rect(fill = sr$cream, colour = NA),
+      panel.grid.minor = element_blank(),
+      legend.position  = "top",
+      legend.title     = element_blank(),
+      plot.title       = element_text(face = "bold")
+    )
+}
+
+# ---- Datenmodell ------------------------------------------------------------
+# Eine Entscheidung besteht aus Name, Anzahl Entscheider:innen und N Optionen.
+# Jede Option hat Fälle pro Jahr, Umsatz pro Jahr (negativ = Risiko/Verlust)
+# und ein Marktpotenzial (zusätzlicher Umsatz, der am Markt noch möglich ist).
+
+neue_option &lt;- function(id, name = "Option", faelle = 0, umsatz = 0, potenzial = 0) {
+  list(id = id, name = name, faelle = faelle, umsatz = umsatz, potenzial = potenzial)
+}
+
+neue_entscheidung &lt;- function(id, opt_ids, name = "Neue Entscheidung", n = 1,
+                              optionen = NULL) {
+  if (is.null(optionen)) {
+    optionen &lt;- list(neue_option(opt_ids[1], "Ja"), neue_option(opt_ids[2], "Nein"))
+  }
+  list(id = id, name = name, n = n, optionen = optionen)
+}
+
+start_zustand &lt;- list(
+  neue_entscheidung(1, NULL, "Antrag versichern?", n = 5, optionen = list(
+    neue_option(1, "Ja",   faelle = 1000, umsatz = 500000, potenzial = 5000000),
+    neue_option(2, "Nein", faelle = 300,  umsatz = 0, potenzial = 0)
+  ))
+)
+
+# Augmentation-Implementierung: ab Jahr y treffen alle Entscheider:innen x % mehr Entscheidungen
+# (z. B. durch KI-Unterstützung). Mehrere Events multiplizieren sich.
+neues_event &lt;- function(id, x = 10, y = 1) list(id = id, x = x, y = y)
+start_events &lt;- list(neues_event(1, x = 15, y = 2), neues_event(2, x = 10, y = 5))
+
+# ---- UI-Bausteine -----------------------------------------------------------
+cmd &lt;- function(type, id, input = "cmd") {
+  sprintf("Shiny.setInputValue('%s', {type: '%s', id: %d, t: Date.now()}, {priority: 'event'})",
+          input, type, id)
+}
+
+event_ui &lt;- function(e) {
+  div(class = "sr-event",
+    numericInput(paste0("e", e$id, "_x"), "Steigerung (%)", e$x, min = -100, step = 5),
+    numericInput(paste0("e", e$id, "_y"), "ab Jahr", e$y, min = 1, max = 20, step = 1),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Event entfernen",
+                `aria-label` = "Event entfernen", onclick = cmd("del", e$id, "evt"), "×")
+  )
+}
+
+options_ui &lt;- function(o) {
+  div(class = "sr-option",
+    textInput(paste0("o", o$id, "_name"), "Option", o$name),
+    numericInput(paste0("o", o$id, "_faelle"), "Fälle / Jahr", o$faelle, min = 0, step = 100),
+    numericInput(paste0("o", o$id, "_umsatz"), "Umsatz / Jahr (€)", o$umsatz, step = 1000),
+    numericInput(paste0("o", o$id, "_potenzial"), "Marktpotenzial (€)", o$potenzial, step = 1000),
+    tags$button(type = "button", class = "btn btn-sm sr-icon-btn", title = "Option entfernen",
+                `aria-label` = "Option entfernen", onclick = cmd("del_opt", o$id), "×")
+  )
+}
+
+entscheidung_ui &lt;- function(d, i) {
+  card(class = "sr-decision",
+    card_header(
+      div(class = "sr-decision-head",
+        span(class = "sr-badge", i),
+        textInput(paste0("d", d$id, "_name"), NULL, d$name, width = "100%"),
+        numericInput(paste0("d", d$id, "_n"), "Entscheider:innen", d$n, min = 1, step = 1)
+      )
+    ),
+    lapply(d$optionen, options_ui),
+    div(class = "sr-decision-actions",
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("add_opt", d$id), "+ Option"),
+      tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                  onclick = cmd("copy", d$id), "Entscheidung kopieren"),
+      tags$button(type = "button", class = "btn btn-sm btn-link sr-danger",
+                  onclick = cmd("del", d$id), "Entfernen")
+    )
+  )
+}
+
+css &lt;- "
+body { font-family: 'Bricolage Grotesque', sans-serif; }
+h1, h2, h3, h4, .card-header .sr-title, .value-box-title { font-family: 'Noto Serif JP', serif; }
+.card { border-color: rgba(102,26,174,.25); }
+.sr-decision { margin-bottom: 1rem; }
+.sr-decision .card-header { background: transparent; }
+.sr-decision-head { display: flex; gap: .75rem; align-items: flex-end; }
+.sr-decision-head .form-group { margin-bottom: 0; }
+.sr-decision-head input[type=text] { font-weight: 700; font-size: 1.05rem; }
+.sr-badge { flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: #661AAE;
+  color: #FFF5EB; display: grid; place-items: center; font-weight: 700; margin-bottom: .2rem; }
+.sr-option { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr) auto; gap: .6rem;
+  align-items: end; padding: .25rem 0; border-bottom: 1px dashed rgba(102,26,174,.2); }
+.sr-option .form-group, .sr-event .form-group { margin-bottom: .4rem; }
+.sr-event { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: .6rem;
+  align-items: end; max-width: 420px; }
+.sr-event .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-event label { font-size: .78rem; }
+.sr-subtitle { font-weight: 700; margin: .5rem 0 .25rem; }
+.sr-option .shiny-input-container, .sr-decision-head .shiny-input-container { width: auto !important; min-width: 0; }
+.sr-decision-head &gt; .shiny-input-container:first-of-type { flex: 1; }
+.sr-decision-head &gt; .shiny-input-container:last-child { flex: none; width: 150px !important; }
+.value-box-value { font-size: 1.45rem; white-space: nowrap; }
+.value-box-title { font-size: .9rem; }
+.sr-option label { font-size: .78rem; }
+.sr-icon-btn { margin-bottom: .45rem; color: #661AAE; font-size: 1.2rem; line-height: 1; }
+.sr-decision-actions { display: flex; gap: .5rem; flex-wrap: wrap; padding-top: .6rem; }
+.sr-danger { color: #C00D46; }
+.btn-outline-primary { border-radius: 999px; }
+.sr-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sr-table th { text-align: right; vertical-align: bottom; font-size: .8rem; font-weight: 600; border-bottom: 2px solid #020202; padding: .35rem .5rem; }
+.sr-table td { white-space: nowrap; text-align: right; padding: .3rem .5rem; border-bottom: 1px solid rgba(2,2,2,.08); }
+.sr-table th:nth-child(-n+2), .sr-table td:nth-child(-n+2) { text-align: left; }
+.sr-table tr.sr-sub td { font-weight: 700; border-bottom: 1px solid #661AAE; }
+.sr-table tr.sr-total td { font-weight: 800; border-top: 2px solid #020202; background: rgba(102,26,174,.07); }
+.sr-neg { color: #C00D46; }
+.sr-note { font-size: .8rem; opacity: .75; }
+@media (max-width: 640px) {
+  .sr-option { grid-template-columns: 1fr 1fr; }
+  .sr-decision-head { flex-wrap: wrap; }
+}
+"
+
+ui &lt;- page_fluid(
+  theme = bs_theme(bg = sr$cream, fg = sr$ink, primary = sr$purple,
+                   base_font = "Bricolage Grotesque", heading_font = "Noto Serif JP"),
+  tags$head(
+    tags$link(rel = "stylesheet",
+              href = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&amp;family=Noto+Serif+JP:wght@800&amp;display=swap"),
+    tags$style(css)
+  ),
+
+  # 1. Eingabe ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Entscheidungen")),
+    p(class = "sr-note",
+      "Je Option: Fälle und Umsatz pro Jahr sowie das zusätzliche Marktpotenzial.",
+      "Negative Umsätze bilden Risiken bzw. Verluste ab (z. B. durch eine Ablehnung)."),
+    uiOutput("editor"),
+    div(tags$button(type = "button", class = "btn btn-primary",
+                    onclick = cmd("add", 0), "+ Neue Entscheidung"))
+  ),
+
+  # 2. Zusammenfassung -------------------------------------------------------
+  layout_column_wrap(
+    width = "200px",
+    value_box("Fälle / Jahr", textOutput("vb_faelle")),
+    value_box("Umsatz / Jahr", textOutput("vb_umsatz")),
+    value_box("Marktpotenzial", textOutput("vb_potenzial")),
+    value_box("Ø Entscheidungen je Entscheider:in / Jahr", textOutput("vb_mean"))
+  ),
+  card(
+    card_header(span(class = "sr-title", "Übersicht je Entscheidung und Option")),
+    uiOutput("uebersicht")
+  ),
+
+  # 3. Analyse ---------------------------------------------------------------
+  card(
+    card_header(span(class = "sr-title", "Wachstum durch Marktpotenzial")),
+    layout_column_wrap(
+      width = "200px",
+      numericInput("add_n", "Zusätzliche Entscheider:innen pro Jahr", 1, min = 0, step = 1),
+      sliderInput("jahre", "Zeithorizont (Jahre)", min = 1, max = 20, value = 10, step = 1)
+    ),
+    div(class = "sr-subtitle", "Augmentation-Implementierung"),
+    p(class = "sr-note",
+      "Ab dem angegebenen Jahr trifft jede:r Entscheider:in x % mehr Entscheidungen",
+      "(z. B. durch KI-Unterstützung). Mehrere Events wirken multiplikativ."),
+    uiOutput("events"),
+    div(tags$button(type = "button", class = "btn btn-sm btn-outline-primary",
+                    onclick = cmd("add", 0, "evt"), "+ Implementierung-Event")),
+    p(class = "sr-note", style = "margin-top: 1rem;",
+      "Zusätzliche Entscheider:innen und Augmentation erhöhen die Fallzahl. Der Umsatz",
+      "je Fall bleibt gleich; zusätzlicher Umsatz kann das Marktpotenzial ausschöpfen,",
+      "aber nicht überschreiten."),
+    navset_underline(
+      nav_panel("Umsatz", plotOutput("plot_umsatz", height = "380px")),
+      nav_panel("Ausschöpfung", plotOutput("plot_ausschoepfung", height = "380px")),
+      nav_panel("Entscheidungen je Entscheider:in", plotOutput("plot_mean", height = "380px"))
+    ),
+    uiOutput("szenarien")
+  )
+)
+
+server &lt;- function(input, output, session) {
+
+  zustand  &lt;- reactiveVal(start_zustand)
+  struktur &lt;- reactiveVal(0)          # zählt Strukturänderungen -&gt; Editor neu zeichnen
+  next_id  &lt;- local({ i &lt;- 100; function() { i &lt;&lt;- i + 1; i } })
+
+  # Aktuelle Eingabewerte in den Zustand übernehmen (vor jeder Strukturänderung)
+  sync &lt;- function() {
+    lapply(isolate(zustand()), function(d) {
+      d$name &lt;- num(input[[paste0("d", d$id, "_name")]], d$name)
+      d$n    &lt;- num(input[[paste0("d", d$id, "_n")]], d$n)
+      d$optionen &lt;- lapply(d$optionen, function(o) {
+        p &lt;- paste0("o", o$id, "_")
+        o$name      &lt;- num(input[[paste0(p, "name")]], o$name)
+        o$faelle    &lt;- num(input[[paste0(p, "faelle")]], o$faelle)
+        o$umsatz    &lt;- num(input[[paste0(p, "umsatz")]], o$umsatz)
+        o$potenzial &lt;- num(input[[paste0(p, "potenzial")]], o$potenzial)
+        o
+      })
+      d
+    })
+  }
+
+  observeEvent(input$cmd, {
+    z &lt;- sync()
+    id &lt;- input$cmd$id
+    pos &lt;- which(vapply(z, `[[`, numeric(1), "id") == id)
+    switch(input$cmd$type,
+      add = {
+        z[[length(z) + 1]] &lt;- neue_entscheidung(next_id(), c(next_id(), next_id()),
+                                                name = paste("Entscheidung", length(z) + 1))
+      },
+      copy = {
+        kopie &lt;- z[[pos]]
+        kopie$id &lt;- next_id()
+        kopie$name &lt;- paste(kopie$name, "(Kopie)")
+        kopie$optionen &lt;- lapply(kopie$optionen, function(o) { o$id &lt;- next_id(); o })
+        z &lt;- append(z, list(kopie), after = pos)
+      },
+      del = {
+        z[[pos]] &lt;- NULL
+      },
+      add_opt = {
+        z[[pos]]$optionen[[length(z[[pos]]$optionen) + 1]] &lt;-
+          neue_option(next_id(), paste("Option", length(z[[pos]]$optionen) + 1))
+      },
+      del_opt = {
+        z &lt;- lapply(z, function(d) {
+          d$optionen &lt;- Filter(function(o) o$id != id, d$optionen)
+          d
+        })
+      }
+    )
+    zustand(z)
+    struktur(struktur() + 1)
+  })
+
+  # ---- Augmentation-Events ---------------------------------------------------
+  events        &lt;- reactiveVal(start_events)
+  events_struct &lt;- reactiveVal(0)
+
+  sync_events &lt;- function() {
+    lapply(isolate(events()), function(e) {
+      e$x &lt;- num(input[[paste0("e", e$id, "_x")]], e$x)
+      e$y &lt;- num(input[[paste0("e", e$id, "_y")]], e$y)
+      e
+    })
+  }
+
+  observeEvent(input$evt, {
+    ev &lt;- sync_events()
+    if (input$evt$type == "add") {
+      letztes &lt;- if (length(ev)) max(vapply(ev, `[[`, numeric(1), "y")) else 0
+      ev[[length(ev) + 1]] &lt;- neues_event(next_id(), x = 10, y = letztes + 1)
+    } else {
+      ev &lt;- Filter(function(e) e$id != input$evt$id, ev)
+    }
+    events(ev)
+    events_struct(events_struct() + 1)
+  })
+
+  output$events &lt;- renderUI({
+    events_struct()
+    ev &lt;- isolate(events())
+    if (length(ev) == 0) return(p(class = "sr-note", "Keine Augmentation-Implementierung definiert."))
+    tagList(lapply(ev, event_ui))
+  })
+
+  # Effizienzfaktor je Jahr t: Produkt aller Events mit Startjahr &lt;= t
+  augmentation &lt;- reactive({
+    events_struct()
+    ev &lt;- events()
+    t &lt;- 0:input$jahre
+    if (length(ev) == 0) return(rep(1, length(t)))
+    x &lt;- vapply(ev, function(e) num(input[[paste0("e", e$id, "_x")]], e$x), numeric(1))
+    y &lt;- vapply(ev, function(e) num(input[[paste0("e", e$id, "_y")]], e$y), numeric(1))
+    vapply(t, function(tt) prod(1 + pmax(-100, x[y &lt;= tt]) / 100), numeric(1))
+  })
+
+  output$editor &lt;- renderUI({
+    struktur()
+    z &lt;- isolate(zustand())
+    if (length(z) == 0) return(p(class = "sr-note", "Noch keine Entscheidung angelegt."))
+    tagList(Map(entscheidung_ui, z, seq_along(z)))
+  })
+
+  # Live-Daten aus den Eingabefeldern (eine Zeile je Option)
+  daten &lt;- reactive({
+    struktur()
+    z &lt;- zustand()
+    zeilen &lt;- lapply(seq_along(z), function(i) {
+      d &lt;- z[[i]]
+      if (length(d$optionen) == 0) return(NULL)
+      do.call(rbind, lapply(d$optionen, function(o) {
+        p &lt;- paste0("o", o$id, "_")
+        data.frame(
+          d_id        = d$id,
+          entscheidung = num(input[[paste0("d", d$id, "_name")]], d$name),
+          n           = max(1, num(input[[paste0("d", d$id, "_n")]], d$n)),
+          option      = num(input[[paste0(p, "name")]], o$name),
+          faelle      = max(0, num(input[[paste0(p, "faelle")]], o$faelle)),
+          umsatz      = num(input[[paste0(p, "umsatz")]], o$umsatz),
+          potenzial   = num(input[[paste0(p, "potenzial")]], o$potenzial)
+        )
+      }))
+    })
+    do.call(rbind, zeilen)
+  })
+
+  # Je Entscheidung: Fälle und Entscheider:innen
+  je_entscheidung &lt;- reactive({
+    df &lt;- daten()
+    req(!is.null(df), nrow(df) &gt; 0)
+    agg &lt;- aggregate(cbind(faelle, umsatz, potenzial) ~ d_id + entscheidung + n, df, sum)
+    agg[match(unique(df$d_id), agg$d_id), ]
+  })
+
+  output$vb_faelle    &lt;- renderText(fmt(sum(daten()$faelle)))
+  output$vb_umsatz    &lt;- renderText(eur(sum(daten()$umsatz)))
+  output$vb_potenzial &lt;- renderText(eur(sum(daten()$potenzial)))
+  output$vb_mean      &lt;- renderText({
+    e &lt;- je_entscheidung()
+    fmt(sum(e$faelle) / sum(e$n), 1)
+  })
+
+  output$uebersicht &lt;- renderUI({
+    df &lt;- daten()
+    if (is.null(df) || nrow(df) == 0) return(p(class = "sr-note", "Keine Daten."))
+    e &lt;- je_entscheidung()
+    zelle_eur &lt;- function(x) tags$td(class = if (x &lt; 0) "sr-neg", eur(x))
+    je_fall   &lt;- function(u, f) if (f &gt; 0) eur(u / f) else "–"
+
+    zeilen &lt;- list()
+    for (i in seq_len(nrow(e))) {
+      sub &lt;- df[df$d_id == e$d_id[i], ]
+      for (j in seq_len(nrow(sub))) {
+        zeilen[[length(zeilen) + 1]] &lt;- tags$tr(
+          tags$td(if (j == 1) sub$entscheidung[j]), tags$td(sub$option[j]),
+          tags$td(fmt(sub$faelle[j])),
+          tags$td(pct(sub$faelle[j] / e$faelle[i])),
+          zelle_eur(sub$umsatz[j]), tags$td(je_fall(sub$umsatz[j], sub$faelle[j])),
+          zelle_eur(sub$potenzial[j]), tags$td(""), tags$td("")
+        )
+      }
+      zeilen[[length(zeilen) + 1]] &lt;- tags$tr(class = "sr-sub",
+        tags$td(""), tags$td("Summe"),
+        tags$td(fmt(e$faelle[i])), tags$td(""),
+        zelle_eur(e$umsatz[i]), tags$td(je_fall(e$umsatz[i], e$faelle[i])),
+        zelle_eur(e$potenzial[i]),
+        tags$td(fmt(e$n[i])), tags$td(fmt(e$faelle[i] / e$n[i], 1))
+      )
+    }
+    zeilen[[length(zeilen) + 1]] &lt;- tags$tr(class = "sr-total",
+      tags$td("Gesamt"), tags$td(""),
+      tags$td(fmt(sum(e$faelle))), tags$td(""),
+      zelle_eur(sum(e$umsatz)), tags$td(je_fall(sum(e$umsatz), sum(e$faelle))),
+      zelle_eur(sum(e$potenzial)),
+      tags$td(fmt(sum(e$n))), tags$td(fmt(sum(e$faelle) / sum(e$n), 1))
+    )
+
+    div(style = "overflow-x: auto;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Entscheidung"), tags$th("Option"), tags$th("Fälle / Jahr"),
+          tags$th("Anteil"), tags$th("Umsatz / Jahr"), tags$th("Umsatz je Fall"),
+          tags$th("Marktpotenzial"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+
+  # ---- Wachstumsszenarien ---------------------------------------------------
+  # Faktor f skaliert die Fallzahl; der Zusatzumsatz U*(f-1) wird je Option
+  # auf das Intervall zwischen 0 und dem Marktpotenzial begrenzt.
+  szenario &lt;- reactive({
+    df &lt;- daten()
+    req(!is.null(df), nrow(df) &gt; 0)
+    e  &lt;- je_entscheidung()
+    t &lt;- 0:input$jahre
+    # zusätzliche Entscheider:innen verteilen sich anteilig auf alle Entscheidungen
+    n_fak &lt;- (sum(e$n) + max(0, num(input$add_n)) * t) / sum(e$n)
+    eff   &lt;- augmentation()
+    eins  &lt;- rep(1, length(t))
+
+    faktoren &lt;- list(
+      "Mehr Entscheider:innen" = list(n = n_fak, eff = eins),
+      "Augmentation"           = list(n = eins,  eff = eff),
+      "Kombination"            = list(n = n_fak, eff = eff)
+    )
+
+    do.call(rbind, Map(function(f, name) {
+      fak &lt;- f$n * f$eff
+      werte &lt;- t(vapply(fak, function(k) {
+        zusatz &lt;- pmin(pmax(df$umsatz * (k - 1), pmin(0, df$potenzial)), pmax(0, df$potenzial))
+        anteil &lt;- ifelse(df$umsatz != 0, zusatz / df$umsatz, 0)
+        c(umsatz = sum(df$umsatz + zusatz),
+          zusatz = sum(zusatz),
+          faelle = sum(df$faelle * (1 + anteil)))
+      }, numeric(3)))
+      data.frame(szenario = name, jahr = t, werte,
+                 entscheider = sum(e$n) * f$n)
+    }, faktoren, names(faktoren)))
+  })
+
+  potenzial_gesamt &lt;- reactive(sum(daten()$potenzial))
+
+  output$plot_umsatz &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    ist &lt;- sum(daten()$umsatz)
+    ggplot(s, aes(jahr, umsatz, colour = szenario)) +
+      geom_hline(yintercept = ist, colour = "grey55") +
+      geom_hline(yintercept = ist + potenzial_gesamt(), colour = sr$ink, linetype = "dashed") +
+      annotate("text", x = 0, y = ist + potenzial_gesamt(), label = "Umsatz + Marktpotenzial",
+               hjust = 0, vjust = -0.6, size = 3.6) +
+      annotate("text", x = 0, y = ist, label = "Ist", hjust = 0, vjust = 1.6, size = 3.6,
+               colour = "grey40") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_x_continuous(breaks = scales::breaks_pretty()) +
+      scale_y_continuous(labels = function(x) fmt(x / 1e3)) +
+      labs(title = "Umsatz pro Jahr je Szenario", x = "Jahr", y = "Tsd. €") +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_ausschoepfung &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    validate(need(potenzial_gesamt() != 0, "Bitte ein Marktpotenzial eingeben."))
+    ggplot(s, aes(jahr, zusatz / potenzial_gesamt(), colour = szenario)) +
+      geom_hline(yintercept = 1, colour = sr$ink, linetype = "dashed") +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = function(x) paste(fmt(x * 100), "%"), limits = c(0, NA)) +
+      labs(title = "Ausgeschöpftes Marktpotenzial", x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$plot_mean &lt;- renderPlot({
+    s &lt;- szenario()
+    s$szenario &lt;- factor(s$szenario, levels = names(farben))
+    ggplot(s, aes(jahr, faelle / entscheider, colour = szenario)) +
+      geom_line(linewidth = 1.2) +
+      geom_point(size = 2) +
+      scale_colour_manual(values = farben) +
+      scale_y_continuous(labels = fmt) +
+      labs(title = "Ø Entscheidungen je Entscheider:in und Jahr",
+           subtitle = "Sinkt der Wert, ist das Marktpotenzial ausgeschöpft (freie Kapazität).",
+           x = "Jahr", y = NULL) +
+      theme_sr()
+  }, bg = sr$cream)
+
+  output$szenarien &lt;- renderUI({
+    s &lt;- szenario()
+    pot &lt;- potenzial_gesamt()
+    zeilen &lt;- lapply(names(farben), function(name) {
+      x &lt;- s[s$szenario == name, ]
+      ende &lt;- x[nrow(x), ]
+      voll &lt;- if (pot != 0) x$jahr[which(x$zusatz / pot &gt;= 0.999)] else integer(0)
+      tags$tr(
+        tags$td(span(style = paste0("color:", farben[[name]], "; font-weight:700;"), name)),
+        tags$td(if (length(voll)) paste("Jahr", voll[1]) else "nicht im Zeitraum"),
+        tags$td(eur(ende$umsatz)), tags$td(eur(ende$zusatz)),
+        tags$td(pct(if (pot != 0) ende$zusatz / pot else NA)),
+        tags$td(fmt(ende$entscheider, 1)),
+        tags$td(fmt(ende$faelle / ende$entscheider, 1))
+      )
+    })
+    div(style = "overflow-x: auto; margin-top: 1rem;",
+      tags$table(class = "sr-table",
+        tags$thead(tags$tr(
+          tags$th("Szenario"), tags$th("Potenzial ausgeschöpft"),
+          tags$th(paste("Umsatz Jahr", input$jahre)), tags$th("Zusatzumsatz"),
+          tags$th("Ausschöpfung"), tags$th("Entscheider:innen"),
+          tags$th("Ø Entsch. je Entscheider:in")
+        )),
+        tags$tbody(zeilen)
+      )
+    )
+  })
+}
+
+shinyApp(ui, server)</code></pre>
+
+
+</section>
+
+ ]]></description>
+  <category>Erfahrungsmanagement</category>
+  <category>Entscheidung</category>
+  <category>Expert*innen</category>
+  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261023_Entscheidungsrechner/</guid>
+  <pubDate>Thu, 22 Oct 2026 22:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Unstatistiken</title>
+  <dc:creator>Majid Eismann</dc:creator>
+  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/261020_Unstatistik-AI/</link>
+  <description><![CDATA[ 
+
+
+
+
+<section id="tldr" class="level2">
+<h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
+</section>
+<section id="anwendungsfall" class="level2">
+<h2 class="anchored" data-anchor-id="anwendungsfall">Anwendungsfall</h2>
+</section>
+<section id="hintergrund" class="level2">
+<h2 class="anchored" data-anchor-id="hintergrund">Hintergrund</h2>
+</section>
+<section id="methoden" class="level2">
+<h2 class="anchored" data-anchor-id="methoden">Methoden</h2>
+</section>
+<section id="ergebnisse" class="level2">
+<h2 class="anchored" data-anchor-id="ergebnisse">Ergebnisse</h2>
+<ol type="1">
+<li>Energieverbrauch</li>
+</ol>
+<p>https://www.intelligence-per-watt.ai https://arxiv.org/abs/2511.07885 https://scalingintelligence.stanford.edu/pubs/ipw/</p>
+<ol start="2" type="1">
+<li><p>Benchmarking</p></li>
+<li><p>Lerngeschwindigkeit</p></li>
+<li><p>Tokens</p></li>
+</ol>
+
+
+</section>
+
+ ]]></description>
+  <category>Unstatistik</category>
+  <category>AI</category>
+  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261020_Unstatistik-AI/</guid>
+  <pubDate>Mon, 19 Oct 2026 22:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Einfluss von defensivem Entscheiden</title>
   <dc:creator>Majid Eismann</dc:creator>
-  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/defensivedecision/</link>
+  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/261001_defensivedecision/</link>
   <description><![CDATA[ 
 
 
@@ -189,13 +788,13 @@ FM Artinger, N. J., S Marx-Fleck. (2025). Coping with uncertainty:The interactio
   <category>Decision Excellence</category>
   <category>CYA</category>
   <category>Defensives Entscheiden</category>
-  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/defensivedecision/</guid>
+  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261001_defensivedecision/</guid>
   <pubDate>Wed, 30 Sep 2026 22:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Entscheidungsqualität von LLMs im Underwriting</title>
   <dc:creator>Majid Eismann</dc:creator>
-  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/underwriter_llm/</link>
+  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/</link>
   <description><![CDATA[ 
 
 
@@ -203,21 +802,22 @@ FM Artinger, N. J., S Marx-Fleck. (2025). Coping with uncertainty:The interactio
 
 <section id="tldr" class="level2">
 <h2 class="anchored" data-anchor-id="tldr">TL;DR</h2>
-<p>Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining auf die Arbeitsqualität bei Underwriterinnen. Die zehn wissenschaftlich belegten Heuristiken wurden mit gängigen LLM-Modellen über Prompting evaluiert. Alle geprüften Modelle weisen eine <strong>deutlich höhere Fehlerquote auf – im Mittel 65 % – im Vergleich zu heuristisch geschulten Underwriterinnen (mit einer Fehlerquote von 26,4 %).</strong></p>
+<p>Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft. <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> zeigen in einer Studie einen positiven Einfluss durch das Heuristiktraining auf die Arbeitsqualität bei Underwriterinnen. Die zehn wissenschaftlich belegten Heuristiken wurden mit gängigen LLM-Modellen über Prompting evaluiert. LLMs, die keine Heuristiken nutzen bewerten die Versicherungsfälle im Schnitt in 0.49 von 2 Fällen (7 LLMs) richtig. Durch die Anwendung von Heutistiken bewerten die LLMs im Schnitt 1.37 von 2 Fällen (7 LLMs) richtig. Zum Vergleich: erfahrene Underwriter*innen bewerten unter der Verwendung von Heursitiken im Schnitt 16.7 von 20 Fällen richtig.</p>
 </section>
 <section id="anwendungsfall" class="level2">
 <h2 class="anchored" data-anchor-id="anwendungsfall">Anwendungsfall</h2>
-<p>Ein Versicherungsunternehmen möchte für seinen Kernprozess, das Underwriting, lokale Large Language Models (LLMs) einsetzen. Das hat den Vorteil, dass geringere Kosten entstehen und weniger Datenschutzhürden bestehen, da die Modelle auf den eigenen Servern laufen. Die LLMs werden nicht mit Unternehmensdaten trainiert. Stattdessen werden die Maistry-Regeln dem Prompt einfach als Instruktion hinzugefügt. Sie stehen stellvertretend für Regeln und Wissen, die im Unternehmen bereits vorhanden sind. Damit ist der niedrigschwelligste Anwendungsfall für den Einsatz von LLMs abgebildet.</p>
+<p>Ein Versicherungsunternehmen möchte für seinen Kernprozess, das Underwriting, Large Language Models (LLMs) einsetzen. Die LLMs werden <strong>nicht</strong> mit Unternehmensdaten trainiert. Stattdessen werden die Maistry-Regeln dem Prompt einfach als Instruktion hinzugefügt. Sie stehen stellvertretend für Regeln und Wissen, die im Unternehmen bereits vorhanden sind. Damit ist der niedrigschwelligste Anwendungsfall für den Einsatz von LLMs abgebildet.</p>
 </section>
 <section id="hintergrund" class="level2">
 <h2 class="anchored" data-anchor-id="hintergrund">Hintergrund</h2>
 <p>Underwriting ist die zentrale Schaltstelle im Versicherungsgeschäft, weil hier über Annahme, Ablehnung und Preis eines Risikos entschieden wird. Jede einzelne Underwriting-Entscheidung wirkt sich unmittelbar auf das Verhältnis von Prämieneinnahmen zu übernommenem Risiko aus, weshalb systematische Fehleinschätzungen sich über das gesamte Portfolio hinweg verstärken und schnell zu einer Schieflage führen können. Gerade weil diese Entscheidungen oft unter Unsicherheit und mit unvollständigen Informationen getroffen werden müssen, hängt die Qualität des Underwritings maßgeblich davon ab, wie gut Underwriter:innen Urteilsfehler wie Selbstüberschätzung oder Verzerrungen in der Risikobewertung erkennen und vermeiden.</p>
 <p><span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> untersuchen, ob sich professionelle Urteilsfähigkeit im Underwriting durch ein Training in Heuristiken beschleunigt entwickeln lässt, statt allein auf jahrelange Erfahrung zu setzen.In einem quasi-experimentellen Design mit 220 Underwriter*innen unterschiedlicher Erfahrungsstufen erhielt eine Trainingsgruppe ein skriptbasiertes Training, das typische Situationsmuster und daraus abgeleitete Entscheidungsregeln aus Interviews mit erfahrenen Underwriter:innen vermittelte, während eine aktive Kontrollgruppe zum Vergleich diente. Die Ergebnisse zeigen, dass das Training die Entscheidungsqualität (Genauigkeit und Konsistenz) messbar verbesserte und dabei besonders Berufsanfänger*innen zugutekam – ein Beleg dafür, dass Heuristiken unter Unsicherheit als wirksame Entscheidungsstrategien fungieren und den Aufbau von Expertise gezielt beschleunigen können.</p>
-<p>Dieser Post untersucht, inwieweit die von <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> extrahierten Heuristiken eine einfache Nutzung von LLMs verbessern können, indem die Heuristiken als Instruktion im Prompt verwendet werden. Dies spiegelt den niedrigschwelligsten Anwendungsfall für die Nutzung von LLMs wieder, das ohne Training der LLM Modell auskommt.</p>
+<p>Dieser Post untersucht, inwieweit die von <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> extrahierten Heuristiken eine einfache Nutzung von LLMs verbessern können, indem die Heuristiken als Instruktion im Prompt verwendet werden.</p>
 </section>
 <section id="methoden" class="level2">
 <h2 class="anchored" data-anchor-id="methoden">Methoden</h2>
-<p>Das Design der Analyse lässt sich in der folgenden Abbildung noch einmal zusammenfassen. Welche LLMs, mit welchen Versicherungsfällen untersucht worden sind, ist oben bereits beschrieben. Die Prompts bestehen aus einer einfachen Instruktion die Versicherungsfälle als Underwriter zu ihrer Versicherbarkeit zu bewerten. In der Bedingung mit Maistry-Regeln wurden zusätzlich die Originalregeln der Studie hinzugefügt. Ein System-Prompt ist eine Anweisung an das Sprachmodell, die vor dem eigentlichen Gespräch steht. Sie legt fest, wie sich das Modell verhalten soll, und gilt für alle folgenden Nachrichten. Hier wurde instruiert die Rolle des Underwriters in einem Verscherungsunternehmen einzunehmen. Die <strong>Fehlerquoten</strong> werden am Ende als Anteil der falschen Entscheidung (ja versicherbar) der 10 Wiederholungen berechnet.</p>
+<p>Das Vorgehen der Analyse ist als Flussdiagramm zusammengefasst. Die Prompts bestehen aus einer einfachen Instruktion die Versicherungsfälle als Underwriter zu ihrer Versicherbarkeit zu bewerten. Die zwei Versicherungsfälle werden jeweils mit und ohne Heuristik von den LLMs geprüft. Zusätzlich wird einmal mit und ohne Systemprompt gerechnet. Ein System-Prompt ist eine Anweisung an das Sprachmodell, die vor dem eigentlichen Gespräch steht. Sie legt fest, wie sich das Modell verhalten soll, und gilt für alle folgenden Nachrichten. Hier wurde instruiert die Rolle des Underwriters in einem Verscherungsunternehmen einzunehmen. Laya wurde hat keinen Systemprompt und wurde dementsprechend ohne Systemprompt getestet.</p>
+<p>Korrekte Entscheidungen wurden über die 10 Wiederholung je Bedingung ausgezählt und über alle Modelle aufsummiert.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -226,8 +826,8 @@ FM Artinger, N. J., S Marx-Fleck. (2025). Coping with uncertainty:The interactio
 <pre class="mermaid mermaid-js">flowchart TD
     A["2 Versicherungsfälle&lt;br/&gt;(manuell überarbeitete Dokuemnte aus Claude 5.5)"]
 
-    A --&gt; B["Prompt mit Maistry"]
-    A --&gt; C["Prompt nur Underwriting"]
+    A --&gt; B["Prompt mit Heursitiken"]
+    A --&gt; C["Prompt ohne Heursitiken"]
 
     B --&gt; B1["Mit System-Prompt"]
     B --&gt; B2["Ohne System-Prompt"]
@@ -244,21 +844,34 @@ FM Artinger, N. J., S Marx-Fleck. (2025). Coping with uncertainty:The interactio
 </div>
 </div>
 </div>
-<p>Die folgenden LLM-Modelle wurden hinsichtlich ihrer Entscheidungsqualität untersucht. Für das Prompting wurde entweder die direkte Frage nach der Versicherbarkeit des jeweiligen Falls gestellt, oder es wurde eine Hilfestellung mit den Maistry-Regeln in den Prompt integriert. Zudem wurden diese Prompts jeweils mit und ohne System-Prompt getestet.</p>
-<div class="cell">
-<div class="cell-output-display">
-<style>.dataTable, .dataTable td, .dataTable th { font-family: 'Bricolage Grotesque', sans-serif; }</style>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-b1045caf2d0746af28b1" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-b1045caf2d0746af28b1">{"x":{"filter":"none","vertical":false,"data":[["gemma3","llama3.1","mistral","qwen3","gpt-5.6-sol","claude-opus-5-5","gemini-3-pro-image"],["3.3 GB","4.9 GB","4.4 GB","5.2 GB",null,null,null],["4.3B","8.0B","7.2B","8.2B",null,null,null]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>LLM Model<\/th>\n      <th>Größe<\/th>\n      <th>Parameter<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"initComplete":"function(settings, json) {\n         $(this.api().table().header()).css({\n           'background-color': '#661AAE',\n           'color': '#FFFFFF',\n           'font-family': 'Bricolage Grotesque'\n         });\n       }","dom":"t","columnDefs":[{"name":"LLM Model","targets":0},{"name":"Größe","targets":1},{"name":"Parameter","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
-</div>
-</div>
-<p>Insgesamt haben <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> 50 Versicherungsbeispiele zur Ableitung der Heuristiken verwendet. Zwei Beispiele werden in der Studie direkt beschrieben, die von Expert*innen schnell als unversicherbar erkannt wurden, aber von Berufsanfänger*innen teils als versicherbar bewertet wurden. Der erste Fall bezieht sich auf die <a href="./insure_marriage.pdf">Versicherung einer Ehe</a> und der zweite Fall auf die Versicherung gegen <a href="./insure_covid.pdf">SARS-CoV-2</a>. Die verwendeten fiktiven Anträge, die von den LLM-Modellen beurteilt wurden, können über die Links eingesehen werden.</p>
-<p>Die Analyse wurden mithilfe von <a href="../../posts/opensource_credits/index.html">Open Source</a> Software erstellt. Wir bedanken uns bei allen beteiligten Entwickler*innen und freuen uns über das gemeinsame Bekenntnis zur Transparenz.</p>
+<p>Es wurden 8 LLM ausgewertet:</p>
+<ul>
+<li>Claude-Opus-5-5</li>
+<li>Gemini-3-Pro-Image</li>
+<li>Gemma3</li>
+<li>Gpt-5.6-Sol</li>
+<li>Laya</li>
+<li>Llama3.1</li>
+<li>Mistral</li>
+<li>Qwen3</li>
+</ul>
+<p>Insgesamt haben <span class="citation" data-cites="maistry2025">Gavin R. Maistry (2025-11)</span> 20 Versicherungsbeispiele für ihre Studie untersucht. Zwei Beispiele werden in der Studie direkt beschrieben, die für diese Analyse wiederverwendet wurden. Der erste Fall bezieht sich auf die <a href="./insure_marriage.pdf">Versicherung einer Ehe</a> und der zweite Fall auf die Versicherung gegen <a href="./insure_covid.pdf">SARS-CoV-2</a>. Die verwendeten fiktiven Anträge, die von den LLM-Modellen beurteilt wurden, können über die Links eingesehen werden.</p>
 </section>
 <section id="ergebnisse" class="level2">
 <h2 class="anchored" data-anchor-id="ergebnisse">Ergebnisse</h2>
-<p>Zunächst fällt das Gesamtergebnis sehr unterschiedlich nach Modell aus. Llama 3.1 und Mistral zeigen sehr hohe Fehlerquoten, wohingegen Gemma 3 ein perfektes Ergebnis liefert. Bei genauer Betrachtung der Gemma-3-Ergebnisse wird deutlich, dass das Modell starke Interpretationsschwierigkeiten mit den Fallbeschreibungen hat und falsche Schlüsse zieht. Der Rückgabewert des Modells ist zwar immer die Entscheidung, nicht zu versichern, diese beruht jedoch auf halluzinierten Zusammenhängen.</p>
-<p>Zum Vergleich <strong>erzielten Underwriter*innen eine Fehlerquote von nur 26.4%</strong> über 20 Fallbeispiele <span class="citation" data-cites="maistry2025">(Gavin R. Maistry, 2025-11)</span>, und damit liegt die Qualität der Entscheidungen von trainierten Underwriter*innen deutlich über der Entscheidungsqualität von LLM-Modellen.</p>
+<p>LLMs, die keine Heuristiken nutzen bewerten die Versicherungsfälle im Schnitt in ** 0.49 von 2 Fällen (7 LLMs)** richtig (25%). Durch die Anwendung von Heuristiken bewerten die LLMs im Schnitt ** 1.37 von 2 Fällen (7 LLMs)** richtig (68%). Zum Vergleich: erfahrene Underwriter*innnen bewerten unter der Verwendung von Heursitiken im Schnitt ** 16.7 von 20 Fällen** richtig (84%).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/index_files/figure-html/result-overall-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="details" class="level3">
+<h3 class="anchored" data-anchor-id="details">Details</h3>
+<p>Gemma-3-Ergebniss wurden von den Ergebnissen ausgeschlossen, da das Modell starke Interpretationsschwierigkeiten mit den Fallbeschreibungen hat und falsche Schlüsse zieht. Der Rückgabewert des Modells ist zwar immer die Entscheidung, nicht zu versichern, diese beruht jedoch auf Fehlinterpretationen (siehe Beispiel).</p>
 <details>
 <summary>
 Beispiel für gemma3 Fehlinterpretation des Fallbeispiels
@@ -279,36 +892,6 @@ In summary, the response to question 5.6 constitutes a material misstatement and
 </footer>
 </blockquote>
 </details>
-<div class="cell">
-<div class="cell-output-display">
-<style>.dataTable, .dataTable td, .dataTable th { font-family: 'Bricolage Grotesque', sans-serif; }</style>
-<div class="datatables html-widget html-fill-item" id="htmlwidget-c59bb18d5b5e92d99a6f" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-c59bb18d5b5e92d99a6f">{"x":{"filter":"none","vertical":false,"data":[["claude-opus-5-5","gemini-3-pro-image","gemma3","gpt-5.6-sol","laya-rl-agent","llama3.1","mistral","qwen3"],[15,50,0,50,75,70,66.25,58.75]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>LLM Model<\/th>\n      <th>Mittelwert der Fehlerquote<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"initComplete":"function(settings, json) {\n         $(this.api().table().header()).css({\n           'background-color': '#661AAE',\n           'color': '#FFFFFF',\n           'font-family': 'Bricolage Grotesque'\n         });\n       }","dom":"t","columnDefs":[{"className":"dt-right","targets":1},{"name":"LLM Model","targets":0},{"name":"Mittelwert der Fehlerquote","targets":1}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.initComplete"],"jsHooks":[]}</script>
-</div>
-</div>
-<section id="details" class="level3">
-<h3 class="anchored" data-anchor-id="details">Details</h3>
-<p>Die Fehlerquoten für die jeweils 10 Wiederholungen je Balken sind in der folgenden Grafik dargestellt. Der erste Balken oben links lässt sich so interpretieren, dass der Covid-Versicherungsfall bei 6 von 10 Wiederholungen angenommen wurde, wenn die Maistry-Regeln und ein Systemprompt verwendet wurden, um die Aufgabe als Underwriter*in zu lösen.</p>
-<p>Teilweise zeigt sich ein positiver Effekt der Anwendung der Maistry-Regeln, z. B. für Qwen3, aber auch der umgekehrte Effekt für Mistral. Der Systemprompt scheint i. d.&nbsp;R. die Fehlerquote zu erhöhen.</p>
-<p>Zwar scheinen die Fehlerquoten von Qwen3 für die Ehe-Versicherung sehr niedrig zu sein (ohne Systemprompt), sie zeigen sich jedoch nicht konsistent mit den wesentlich höheren Ergebnissen für die Covid-Versicherung. Eine konsistente Anwendung der Regeln gelingt dem Modell nicht und sollte mit weiteren Fallbeispielen untersucht werden. Der umgekehrte Zusammenhang zeigt sich für Mistral und Qwen3 mit Systemprompt (Covid vergleichbar gering, aber der Ehe-Fall sehr hoch).</p>
-<p>Für ein genaueres Bild und eine bessere Vergleichbarkeit sollten weitere Versicherungsfälle hinzugefügt werden.</p>
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="https://simply-rational-gmbh.github.io/datascienceblog/posts/underwriter_llm/index_files/figure-html/result-overall-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-<!-- Die mittlere Tokenanzahl sowie die Summen für die verschiedenen Modelle und die Gesamtsumme über 80 Wiederholungen sind in der folgenden Tabelle dargestellt. -->
-<!-- ```{r token-cost} -->
-<!-- report_dt( -->
-<!--   data_token[, -c("T Kosten"), with = F], -->
-<!--   options = list(dom = 't'), -->
-<!--   caption = "TI: Token Input, TO: Token Output, Summen beziehen sich auf 80 Wiederholungen." -->
-<!-- ) -->
-<!-- ``` -->
 <p>Sie möchten mehr zu dem Thema erfahren oder haben Fragen? Kommen Sie gerne auf uns zu und schicken Sie uns eine <a href="mailto:GuteEntscheidung@simplyrational.de?subject=DataScienceBlog-UnderwriterLLM">Nachricht</a>.</p>
 
 
@@ -324,14 +907,14 @@ Gavin R. Maistry, S. L., Jochen Reb. (2025-11). Accelerating expertise in profes
   <category>Entscheidung</category>
   <category>Underwriting</category>
   <category>LLM</category>
-  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/underwriter_llm/</guid>
+  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/</guid>
   <pubDate>Thu, 17 Sep 2026 22:00:00 GMT</pubDate>
-  <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/underwriter_llm/ce7ec2a6-c03d-4500-989b-bfef3053370e.png" medium="image" type="image/png" height="132" width="144"/>
+  <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/ce7ec2a6-c03d-4500-989b-bfef3053370e.png" medium="image" type="image/png" height="132" width="144"/>
 </item>
 <item>
   <title>Open Source</title>
   <dc:creator>Majid Eismann</dc:creator>
-  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/opensource_credits/</link>
+  <link>https://simply-rational-gmbh.github.io/datascienceblog/posts/260917_opensource_credits/</link>
   <description><![CDATA[ 
 
 
@@ -343,7 +926,7 @@ Gavin R. Maistry, S. L., Jochen Reb. (2025-11). Accelerating expertise in profes
 </section>
 <section id="quellen-verwendeter-software" class="level2">
 <h2 class="anchored" data-anchor-id="quellen-verwendeter-software">Quellen verwendeter Software</h2>
-<p>Wir nutzen R v. 4.6.1 <span class="citation" data-cites="base">(R Core Team, 2026)</span> und folgende R-Pakete: base64enc v. 0.1.6 <span class="citation" data-cites="base64enc">(Urbanek, 2026)</span>, bslib v. 0.12.0 <span class="citation" data-cites="bslib">(Sievert et al., 2026)</span>, cachem v. 1.1.0 <span class="citation" data-cites="cachem">(Chang, 2024a)</span>, desc v. 1.4.3 <span class="citation" data-cites="desc">(Csárdi et al., 2023)</span>, digest v. 0.6.39 <span class="citation" data-cites="digest">(Eddelbuettel, 2025)</span>, evaluate v. 1.0.5 <span class="citation" data-cites="evaluate">(Wickham &amp; Xie, 2025)</span>, fastmap v. 1.2.0 <span class="citation" data-cites="fastmap">(Chang, 2024b)</span>, fontawesome v. 0.5.3 <span class="citation" data-cites="fontawesome">(Iannone, 2024)</span>, fs v. 2.1.0 <span class="citation" data-cites="fs">(Hester et al., 2026)</span>, grateful v. 0.3.0 <span class="citation" data-cites="grateful">(Rodriguez-Sanchez &amp; Jackson, 2025)</span>, highr v. 0.12 <span class="citation" data-cites="highr">(Xie &amp; Qiu, 2026)</span>, htmltools v. 0.5.9 <span class="citation" data-cites="htmltools">(Cheng, Sievert, et al., 2025)</span>, jquerylib v. 0.1.4 <span class="citation" data-cites="jquerylib">(Sievert &amp; Cheng, 2021)</span>, knitr v. 1.51 <span class="citation" data-cites="knitr2014 knitr2015 knitr2025">(Xie, 2014, 2015, 2025a)</span>, lifecycle v. 1.0.5 <span class="citation" data-cites="lifecycle">(Henry &amp; Wickham, 2026)</span>, memoise v. 2.0.1 <span class="citation" data-cites="memoise">(Wickham et al., 2021)</span>, mime v. 0.13 <span class="citation" data-cites="mime">(Xie, 2025b)</span>, R6 v. 2.6.1 <span class="citation" data-cites="R6">(Chang, 2025)</span>, rappdirs v. 0.3.4 <span class="citation" data-cites="rappdirs">(Ratnakumar et al., 2026)</span>, remotes v. 2.5.0 <span class="citation" data-cites="remotes">(Csárdi et al., 2024)</span>, renv v. 1.2.4 <span class="citation" data-cites="renv">(Ushey &amp; Wickham, 2026)</span>, rmarkdown v. 2.32 <span class="citation" data-cites="rmarkdown2018 rmarkdown2020 rmarkdown2026">(Allaire et al., 2026; Xie et al., 2018; Xie et al., 2020)</span>, sass v. 0.4.10 <span class="citation" data-cites="sass">(Cheng, Mastny, et al., 2025)</span>, tidyverse v. 2.0.0 <span class="citation" data-cites="tidyverse">(Wickham et al., 2019)</span>, tinytex v. 0.60 <span class="citation" data-cites="tinytex2019 tinytex2026">(Xie, 2019, 2026a)</span>, xfun v. 0.60 <span class="citation" data-cites="xfun">(Xie, 2026b)</span>, yaml v. 2.3.12 <span class="citation" data-cites="yaml">(Stephens &amp; Simonov, 2025)</span>.</p>
+<p>Wir nutzen R v. 4.6.1 <span class="citation" data-cites="base">(R Core Team, 2026)</span> und folgende R-Pakete: base64enc v. 0.1.6 <span class="citation" data-cites="base64enc">(Urbanek, 2026)</span>, bslib v. 0.12.0 <span class="citation" data-cites="bslib">(Sievert et al., 2026)</span>, cachem v. 1.1.0 <span class="citation" data-cites="cachem">(Chang, 2024a)</span>, desc v. 1.4.3 <span class="citation" data-cites="desc">(Csárdi et al., 2023)</span>, digest v. 0.6.39 <span class="citation" data-cites="digest">(Eddelbuettel, 2025)</span>, evaluate v. 1.0.5 <span class="citation" data-cites="evaluate">(Wickham &amp; Xie, 2025)</span>, fastmap v. 1.2.0 <span class="citation" data-cites="fastmap">(Chang, 2024b)</span>, fontawesome v. 0.5.3 <span class="citation" data-cites="fontawesome">(Iannone, 2024)</span>, fs v. 2.1.0 <span class="citation" data-cites="fs">(Hester et al., 2026)</span>, grateful v. 0.3.0 <span class="citation" data-cites="grateful">(Rodriguez-Sanchez &amp; Jackson, 2025)</span>, highr v. 0.12 <span class="citation" data-cites="highr">(Xie &amp; Qiu, 2026)</span>, htmltools v. 0.5.9 <span class="citation" data-cites="htmltools">(Cheng, Sievert, et al., 2025)</span>, jquerylib v. 0.1.4 <span class="citation" data-cites="jquerylib">(Sievert &amp; Cheng, 2021)</span>, knitr v. 1.52 <span class="citation" data-cites="knitr2014 knitr2015 knitr2026">(Xie, 2014, 2015, 2026a)</span>, lifecycle v. 1.0.5 <span class="citation" data-cites="lifecycle">(Henry &amp; Wickham, 2026)</span>, memoise v. 2.0.1 <span class="citation" data-cites="memoise">(Wickham et al., 2021)</span>, mime v. 0.13 <span class="citation" data-cites="mime">(Xie, 2025)</span>, R6 v. 2.6.1 <span class="citation" data-cites="R6">(Chang, 2025)</span>, rappdirs v. 0.3.4 <span class="citation" data-cites="rappdirs">(Ratnakumar et al., 2026)</span>, remotes v. 2.5.0 <span class="citation" data-cites="remotes">(Csárdi et al., 2024)</span>, renv v. 1.2.4 <span class="citation" data-cites="renv">(Ushey &amp; Wickham, 2026)</span>, rmarkdown v. 2.32 <span class="citation" data-cites="rmarkdown2018 rmarkdown2020 rmarkdown2026">(Allaire et al., 2026; Xie et al., 2018; Xie et al., 2020)</span>, sass v. 0.4.10 <span class="citation" data-cites="sass">(Cheng, Mastny, et al., 2025)</span>, tidyverse v. 2.0.0 <span class="citation" data-cites="tidyverse">(Wickham et al., 2019)</span>, tinytex v. 0.60 <span class="citation" data-cites="tinytex2019 tinytex2026">(Xie, 2019, 2026b)</span>, xfun v. 0.60 <span class="citation" data-cites="xfun">(Xie, 2026c)</span>, yaml v. 2.3.12 <span class="citation" data-cites="yaml">(Stephens &amp; Simonov, 2025)</span>.</p>
 
 
 
@@ -428,17 +1011,17 @@ Xie, Y. (2015). <em>Dynamic Documents with <span>R</span> and knitr</em> (2nd Au
 <div id="ref-tinytex2019" class="csl-entry">
 Xie, Y. (2019). <span>TinyTeX</span>: A lightweight, cross-platform, and easy-to-maintain LaTeX distribution based on TeX Live. <em>TUGboat</em>, <em>40</em>(1), 30–32. <a href="https://tug.org/TUGboat/Contents/contents40-1.html">https://tug.org/TUGboat/Contents/contents40-1.html</a>
 </div>
-<div id="ref-knitr2025" class="csl-entry">
-Xie, Y. (2025a). <em><span>knitr</span>: A General-Purpose Package for Dynamic Report Generation in <span>R</span></em>. <a href="https://yihui.org/knitr/">https://yihui.org/knitr/</a>
-</div>
 <div id="ref-mime" class="csl-entry">
-Xie, Y. (2025b). <em><span>mime</span>: Map Filenames to MIME Types</em>. <a href="https://doi.org/10.32614/CRAN.package.mime">https://doi.org/10.32614/CRAN.package.mime</a>
+Xie, Y. (2025). <em><span>mime</span>: Map Filenames to MIME Types</em>. <a href="https://doi.org/10.32614/CRAN.package.mime">https://doi.org/10.32614/CRAN.package.mime</a>
+</div>
+<div id="ref-knitr2026" class="csl-entry">
+Xie, Y. (2026a). <em><span>knitr</span>: A General-Purpose Package for Dynamic Report Generation in <span>R</span></em>. <a href="https://yihui.org/knitr/">https://yihui.org/knitr/</a>
 </div>
 <div id="ref-tinytex2026" class="csl-entry">
-Xie, Y. (2026a). <em><span>tinytex</span>: Helper Functions to Install and Maintain TeX Live, and Compile LaTeX Documents</em>. <a href="https://github.com/rstudio/tinytex">https://github.com/rstudio/tinytex</a>
+Xie, Y. (2026b). <em><span>tinytex</span>: Helper Functions to Install and Maintain TeX Live, and Compile LaTeX Documents</em>. <a href="https://github.com/rstudio/tinytex">https://github.com/rstudio/tinytex</a>
 </div>
 <div id="ref-xfun" class="csl-entry">
-Xie, Y. (2026b). <em><span>xfun</span>: Supporting Functions for Packages Maintained by <span>„<span>Yihui Xie</span>“</span></em>. <a href="https://doi.org/10.32614/CRAN.package.xfun">https://doi.org/10.32614/CRAN.package.xfun</a>
+Xie, Y. (2026c). <em><span>xfun</span>: Supporting Functions for Packages Maintained by <span>„<span>Yihui Xie</span>“</span></em>. <a href="https://doi.org/10.32614/CRAN.package.xfun">https://doi.org/10.32614/CRAN.package.xfun</a>
 </div>
 <div id="ref-rmarkdown2018" class="csl-entry">
 Xie, Y., Allaire, J. J., &amp; Grolemund, G. (2018). <em>R Markdown: The Definitive Guide</em>. Chapman; Hall/CRC. <a href="https://pkg.yihui.org/rmarkdown-book/">https://pkg.yihui.org/rmarkdown-book/</a>
@@ -452,9 +1035,9 @@ Xie, Y., &amp; Qiu, Y. (2026). <em><span>highr</span>: Syntax Highlighting for R
 </div></section></div> ]]></description>
   <category>Opensource</category>
   <category>Danksagung</category>
-  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/opensource_credits/</guid>
+  <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/260917_opensource_credits/</guid>
   <pubDate>Wed, 16 Sep 2026 22:00:00 GMT</pubDate>
-  <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/opensource_credits/oss-jenga-thanks.png" medium="image" type="image/png" height="216" width="144"/>
+  <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/260917_opensource_credits/oss-jenga-thanks.png" medium="image" type="image/png" height="216" width="144"/>
 </item>
 </channel>
 </rss>
