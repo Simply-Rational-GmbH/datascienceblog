@@ -1,0 +1,333 @@
+---
+# =============================================================================
+#  Simply Rational – Vorlage für interne Analysen
+#  Eine einzige Datei mit dem kompletten Styling des Data Science Blogs.
+#  In einen eigenen Ordner kopieren, Titel/Inhalt anpassen, rendern:
+#    quarto render sr-analyse.qmd
+#  Ergebnis: eine eigenständige HTML-Datei (alles eingebettet) zum Teilen.
+# =============================================================================
+title: "Titel der Analyse"
+subtitle: "Kurze Einordnung in einem Satz"
+author: "Data Science Team"
+date: today
+date-format: "D. MMMM YYYY"
+categories: [Intern, Analyse]
+lang: de
+
+execute:
+  echo: true
+  warning: false
+  message: false
+
+format:
+  html:
+    embed-resources: true        # eine Datei, alle Bilder/Fonts eingebettet
+    toc: true
+    toc-title: "Inhalt"
+    toc-location: right
+    code-fold: true
+    code-summary: "Code anzeigen"
+    title-block-banner: false
+    fig-width: 8
+    fig-height: 4.5
+    fig-dpi: 150
+    include-in-header:
+      - text: |
+          <!-- Schriften online laden statt einbetten (Noto Serif JP wäre eingebettet ~35 MB) -->
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-external="1">
+          <link rel="stylesheet" data-external="1"
+                href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Noto+Serif+JP:wght@800&display=swap">
+          <style>
+          /* ---------- Tokens (www.simplyrational.de) ---------- */
+          :root {
+            --sr-ink: #020202; --sr-cream: #FFF5EB; --sr-purple: #661AAE;
+            --sr-purple-deep: #501488; --sr-teal: #1AA7B4; --sr-orange: #EA5A0C;
+            --sr-sans: "Bricolage Grotesque", sans-serif; --sr-serif: "Noto Serif JP", serif;
+          }
+          body { background: var(--sr-cream); color: var(--sr-ink); font-family: var(--sr-sans); overflow-x: clip; }
+          h1, h2, h3, h4, .title { font-family: var(--sr-serif); font-weight: 800; letter-spacing: -0.02em; }
+          a { color: var(--sr-purple); }
+          a:hover { color: var(--sr-purple-deep); }
+
+          /* ---------- Kopfzeile ---------- */
+          .sr-header { display: flex; align-items: center; justify-content: space-between;
+            padding: 18px clamp(16px, 4vw, 56px); border-bottom: 4px solid var(--sr-purple); }
+          .sr-header img { width: clamp(90px, 11vw, 150px); display: block; }
+          .sr-header-tag { font-weight: 600; font-size: 0.85rem; letter-spacing: 0.025em; color: var(--sr-purple);
+            border: 1px solid var(--sr-purple); border-radius: 999px; padding: 4px 14px; }
+
+          /* ---------- Titelblock: Linie + Punkt wie auf der Startseite ---------- */
+          #title-block-header { display: flex; flex-direction: column; text-align: center; margin-top: 0; }
+          #title-block-header::before { content: ""; order: -2; width: 3px; height: 70px; margin: 0 auto;
+            background: var(--sr-purple); }
+          #title-block-header::after { content: ""; order: -1; width: 40px; height: 40px; border-radius: 50%;
+            margin: -6px auto 1.5rem; background: var(--sr-purple); }
+          .quarto-title h1.title { font-size: clamp(1.6rem, 0.9rem + 2.6vw, 2.6rem); line-height: 1.15; }
+          .quarto-title .subtitle { font-family: var(--sr-sans); font-weight: 500; font-size: 1.05rem; opacity: .85; }
+          .quarto-title-meta { justify-content: center; text-align: left; font-size: .85rem; }
+          .quarto-title-meta-heading { font-weight: 600; opacity: .6; }
+          .quarto-categories { justify-content: center; }
+
+          /* ---------- Kategorien als Pills ---------- */
+          .quarto-title .quarto-categories .quarto-category { color: var(--sr-purple); border: 1px solid var(--sr-purple);
+            border-radius: 999px; background: transparent; padding: .15rem .9rem; font-size: .7rem;
+            font-weight: 500; text-transform: none; opacity: 1; }
+
+          /* ---------- Überschriften h2: Linie mit Punkt ---------- */
+          #quarto-document-content h2 { border-bottom: none; padding-bottom: .6rem; position: relative; margin-top: 2.5rem; }
+          #quarto-document-content h2::after { content: ""; position: absolute; left: 0; right: 8px; bottom: .3rem;
+            height: 2px; background: var(--sr-purple); }
+          #quarto-document-content h2::before { content: ""; position: absolute; right: 0; bottom: calc(.3rem - 3px);
+            width: 8px; height: 8px; border-radius: 50%; background: var(--sr-purple); }
+
+          /* ---------- Kennzahlen-Kacheln ---------- */
+          .sr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+          .sr-kpi { border: 1.5px solid var(--sr-purple); border-radius: 14px; padding: 1rem 1.1rem; }
+          .sr-kpi p { margin: 0; }
+          .sr-kpi p:first-child { font-size: .8rem; font-weight: 600; opacity: .7; }
+          .sr-kpi p:nth-child(2) { font-family: var(--sr-serif); font-weight: 800; font-size: 1.7rem; line-height: 1.2; }
+          .sr-kpi p:nth-child(3) { font-size: .75rem; opacity: .7; }
+          .sr-kpi.sr-accent { background: var(--sr-purple); color: var(--sr-cream); }
+
+          /* ---------- Tabellen ---------- */
+          #quarto-document-content table { font-size: .88rem; --bs-table-bg: transparent; }
+          #quarto-document-content thead th { border-bottom: 2px solid var(--sr-ink) !important; font-weight: 600; }
+          #quarto-document-content td { border-bottom: 1px solid rgba(2,2,2,.08); }
+          #quarto-document-content .table-striped > tbody > tr:nth-of-type(odd) > * { --bs-table-accent-bg: rgba(102,26,174,.05); --bs-table-bg-type: rgba(102,26,174,.05); }
+          #quarto-document-content caption { color: var(--sr-ink); opacity: .7; }
+
+          /* ---------- Callouts, Code, Abbildungen ---------- */
+          .callout { border-left-color: var(--sr-purple) !important; background: rgba(102,26,174,.04); }
+          .callout .callout-header { background: rgba(102,26,174,.08) !important; }
+          .callout .callout-icon::before { filter: hue-rotate(40deg); }
+          div.sourceCode, pre.sourceCode { background: rgba(102,26,174,.04); border: 0; border-radius: 10px; }
+          details.code-fold > summary { color: var(--sr-purple); font-weight: 600; font-size: .85rem; }
+          .figure-caption, figcaption { font-size: .8rem; opacity: .75; }
+          #TOC .nav-link.active, #TOC a.active { color: var(--sr-purple) !important; border-left-color: var(--sr-purple) !important; }
+          #toc-title { font-family: var(--sr-serif); font-weight: 800; }
+
+          /* ---------- Fußzeile ---------- */
+          .sr-footer { position: relative; margin-top: 8rem; color: var(--sr-cream); font-size: 13px; font-weight: 500; line-height: 1.35; }
+          .sr-footer-arc { position: absolute; left: 50%; top: clamp(-90px, -6.35vw, -40px); width: min(68.2vw, 980px);
+            height: clamp(100px, 17vw, 260px); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+          .sr-footer-arc > div { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--sr-purple); }
+          .sr-footer-bar { position: relative; z-index: 1; background: var(--sr-purple); padding: 0 6vw; }
+          .sr-footer-inner { max-width: 1200px; margin: 0 auto; padding: 2.5rem 0 1rem; }
+          .sr-footer-main { position: relative; display: flex; align-items: center; min-height: 120px; }
+          .sr-footer p { margin: 0; }
+          .sr-footer-contact > * + * { margin-top: 8px; }
+          .sr-footer a { color: var(--sr-cream); text-decoration: underline; text-underline-offset: 2px; }
+          .sr-footer-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+          .sr-footer-logo img { width: clamp(180px, 26vw, 380px); display: block;
+            filter: brightness(0) invert(96%) sepia(6%) saturate(600%) hue-rotate(330deg); }
+          .sr-footer-copy { margin-top: 1.75rem; padding: 10px 0; border-top: 1px solid rgba(255,245,234,.35);
+            text-align: center; font-size: 12px; font-weight: 400; opacity: .9; }
+          @media (max-width: 767.98px) {
+            .sr-footer-main { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+            .sr-footer-logo { position: static; transform: none; order: -1; }
+          }
+
+          /* ---------- Druck / PDF aus dem Browser ---------- */
+          @media print {
+            body { background: #fff; }
+            .sr-footer-arc { display: none; }
+            .sr-footer-bar, .sr-kpi.sr-accent { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
+          </style>
+    include-before-body:
+      - text: |
+          <header class="sr-header">
+            <img src="https://simply-rational-gmbh.github.io/datascienceblog/simply-rational-logo.webp" alt="Simply Rational">
+            <span class="sr-header-tag">Interne Analyse · Data Science</span>
+          </header>
+    include-after-body:
+      - text: |
+          <footer class="sr-footer">
+            <div class="sr-footer-arc" aria-hidden="true"><div></div></div>
+            <div class="sr-footer-bar"><div class="sr-footer-inner">
+              <div class="sr-footer-main">
+                <div class="sr-footer-contact">
+                  <p><strong>SIMPLY RATIONAL GmbH</strong></p>
+                  <p>Alte Brauerei 14 | 10965 Berlin | Germany</p>
+                  <p><a href="mailto:GuteEntscheidung@simplyrational.de">GuteEntscheidung@simplyrational.de</a></p>
+                </div>
+                <div class="sr-footer-logo">
+                  <img src="https://simply-rational-gmbh.github.io/datascienceblog/simply-rational-logo.webp" alt="Simply Rational">
+                </div>
+              </div>
+              <div class="sr-footer-copy"><p>© SIMPLY RATIONAL GmbH · Nur für den internen Gebrauch</p></div>
+            </div></div>
+          </footer>
+          <script>
+            // Quarto setzt eingebundenes HTML in die Inhaltsspalte: Kopf- und Fußzeile
+            // an Anfang bzw. Ende der Seite verschieben, damit sie volle Breite haben.
+            document.body.prepend(document.querySelector(".sr-header"));
+            document.body.append(document.querySelector(".sr-footer"));
+          </script>
+
+# Farben (entspricht _brand.yml des Blogs); Schriften werden oben per Link geladen
+brand:
+  color:
+    palette:
+      trust_black: "#020202"
+      guiding_canvas: "#FFF5EB"
+      rational_berry: "#661AAE"
+      signal_teal: "#1AA7B4"
+      active_orange: "#EA5A0C"
+      decision_green: "#0BA940"
+      insight_gold: "#F3D006"
+      data_magenta: "#C00D46"
+      system_blue: "#174CBF"
+      strategic_plum: "#5A4271"
+    background: guiding_canvas
+    foreground: trust_black
+    primary: rational_berry
+    secondary: trust_black
+---
+
+```{r setup}
+#| include: false
+library(ggplot2)
+
+# ---- Simply-Rational-Farben -------------------------------------------------
+sr_farben <- c(
+  berry  = "#661AAE", teal  = "#1AA7B4", orange = "#EA5A0C", green = "#0BA940",
+  gold   = "#F3D006", magenta = "#C00D46", blue = "#174CBF", plum  = "#5A4271"
+)
+sr_ink   <- "#020202"
+sr_cream <- "#FFF5EB"
+
+# ---- Zahlenformat (deutsch) -------------------------------------------------
+fmt <- function(x, digits = 0) {
+  format(round(x, digits), big.mark = ".", decimal.mark = ",",
+         scientific = FALSE, trim = TRUE)
+}
+eur <- function(x, digits = 0) paste(fmt(x, digits), "€")
+pct <- function(x, digits = 1) paste(fmt(x * 100, digits), "%")
+
+# ---- ggplot-Theme -------------------------------------------------------------
+theme_sr <- function(base_size = 13) {
+  theme_minimal(base_size = base_size, base_family = "sans") +
+    theme(
+      plot.background  = element_rect(fill = sr_cream, colour = NA),
+      panel.background = element_rect(fill = sr_cream, colour = NA),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = "#0202021A"),
+      axis.text        = element_text(colour = sr_ink),
+      plot.title       = element_text(face = "bold", size = rel(1.15)),
+      plot.subtitle    = element_text(colour = "#020202B3"),
+      plot.caption     = element_text(colour = "#02020299", size = rel(0.75)),
+      legend.position  = "top",
+      legend.title     = element_blank()
+    )
+}
+theme_set(theme_sr())
+update_geom_defaults("point", list(colour = sr_farben[["berry"]]))
+update_geom_defaults("line",  list(colour = sr_farben[["berry"]], linewidth = 1.1))
+update_geom_defaults("col",   list(fill = sr_farben[["berry"]]))
+update_geom_defaults("bar",   list(fill = sr_farben[["berry"]]))
+
+scale_colour_sr <- function(...) scale_colour_manual(values = unname(sr_farben), ...)
+scale_fill_sr   <- function(...) scale_fill_manual(values = unname(sr_farben), ...)
+
+knitr::opts_chunk$set(dev.args = list(bg = sr_cream))
+```
+
+```{r daten}
+#| include: false
+# Beispieldaten – durch eigene Daten ersetzen
+set.seed(42)
+daten <- data.frame(
+  monat     = rep(seq(as.Date("2026-01-01"), by = "month", length.out = 10), 3),
+  team      = rep(c("Underwriting", "Schaden", "Vertrieb"), each = 10),
+  faelle    = round(c(runif(10, 800, 1100), runif(10, 400, 600), runif(10, 250, 400))),
+  fehlerquote = c(seq(.30, .22, length.out = 10), seq(.26, .24, length.out = 10),
+                  seq(.35, .27, length.out = 10)) + rnorm(30, 0, .01)
+)
+gesamt_faelle <- sum(daten$faelle)
+mittel_fehler <- weighted.mean(daten$fehlerquote, daten$faelle)
+```
+
+## TL;DR
+
+Ein bis drei Sätze mit dem wichtigsten Ergebnis. **Kernaussage fett hervorheben.**
+
+::: {.sr-kpis}
+::: {.sr-kpi}
+Fälle gesamt
+
+`r fmt(gesamt_faelle)`
+
+Jan.–Okt. 2026
+:::
+
+::: {.sr-kpi}
+Ø Fehlerquote
+
+`r pct(mittel_fehler)`
+
+gewichtet nach Fällen
+:::
+
+::: {.sr-kpi .sr-accent}
+Teams
+
+`r length(unique(daten$team))`
+
+im Vergleich
+:::
+:::
+
+## Fragestellung
+
+Was soll entschieden werden, und welche Frage beantwortet die Analyse?
+
+::: {.callout-note}
+## Hinweis
+Callouts (`note`, `tip`, `warning`, `important`) übernehmen automatisch die Markenfarbe.
+:::
+
+## Daten
+
+```{r tabelle}
+#| tbl-cap: "Fälle und Fehlerquote je Team"
+tab <- aggregate(cbind(faelle) ~ team, daten, sum)
+tab$fehlerquote <- sapply(split(daten, daten$team),
+                          \(d) weighted.mean(d$fehlerquote, d$faelle))[tab$team]
+knitr::kable(
+  data.frame(Team = tab$team, Fälle = fmt(tab$faelle), Fehlerquote = pct(tab$fehlerquote)),
+  align = c("l", "r", "r")
+)
+```
+
+## Ergebnisse
+
+```{r verlauf}
+#| fig-cap: "Fehlerquote im Zeitverlauf"
+ggplot(daten, aes(monat, fehlerquote, colour = team)) +
+  geom_line() +
+  geom_point(size = 2) +
+  scale_colour_sr() +
+  scale_y_continuous(labels = \(x) pct(x, 0)) +
+  labs(title = "Fehlerquote sinkt in allen Teams",
+       subtitle = "Monatswerte 2026", x = NULL, y = NULL,
+       caption = "Quelle: Beispieldaten")
+```
+
+```{r faelle}
+#| fig-cap: "Fälle je Team"
+ggplot(tab, aes(reorder(team, faelle), faelle)) +
+  geom_col(width = 0.6) +
+  coord_flip() +
+  scale_y_continuous(labels = fmt) +
+  labs(title = "Fälle je Team", x = NULL, y = "Anzahl Fälle")
+```
+
+## Empfehlung
+
+- Handlungsempfehlung 1
+- Handlungsempfehlung 2
+
+## Methoden
+
+Kurze Beschreibung der Datenquelle, des Vorgehens und der Annahmen.

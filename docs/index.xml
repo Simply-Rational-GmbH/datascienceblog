@@ -10,7 +10,7 @@
 <atom:link href="https://simply-rational-gmbh.github.io/datascienceblog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Simply Rational ist eine Ausgründung aus dem Max-Planck-Institut für Bildungsforschung, einer weltweit führenden Institution für die Erforschung von Entscheidungsstrategien. Co-Founder Prof. Gerd Gigerenzer ist einer der meistzitierten Psychologen weltweit. Unsere Arbeit basiert auf nobelpreisprämierten Ansätzen aus Data Science, Behavioral Science und Organisationsentwicklung. Durch die Verbindung menschlicher und künstlicher Intelligenz schaffen wir erfolgreiche Lösungen für komplexe Entscheidungssituationen.</description>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Thu, 22 Oct 2026 22:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 23 Oct 2026 00:00:00 GMT</lastBuildDate>
 <item>
   <title>Expert*innen Entscheidungen</title>
   <dc:creator>Majid Eismann</dc:creator>
@@ -566,7 +566,7 @@ shinyApp(ui, server)</code></pre>
   <category>Entscheidung</category>
   <category>Expert*innen</category>
   <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261023_Entscheidungsrechner/</guid>
-  <pubDate>Thu, 22 Oct 2026 22:00:00 GMT</pubDate>
+  <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Unstatistiken</title>
@@ -608,7 +608,7 @@ shinyApp(ui, server)</code></pre>
   <category>Unstatistik</category>
   <category>AI</category>
   <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261020_Unstatistik-AI/</guid>
-  <pubDate>Mon, 19 Oct 2026 22:00:00 GMT</pubDate>
+  <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Einfluss von defensivem Entscheiden</title>
@@ -789,7 +789,7 @@ FM Artinger, N. J., S Marx-Fleck. (2025). Coping with uncertainty:The interactio
   <category>CYA</category>
   <category>Defensives Entscheiden</category>
   <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/261001_defensivedecision/</guid>
-  <pubDate>Wed, 30 Sep 2026 22:00:00 GMT</pubDate>
+  <pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Entscheidungsqualität von LLMs im Underwriting</title>
@@ -908,7 +908,7 @@ Gavin R. Maistry, S. L., Jochen Reb. (2025-11). Accelerating expertise in profes
   <category>Underwriting</category>
   <category>LLM</category>
   <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/</guid>
-  <pubDate>Thu, 17 Sep 2026 22:00:00 GMT</pubDate>
+  <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
   <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/260918_underwriter_llm/ce7ec2a6-c03d-4500-989b-bfef3053370e.png" medium="image" type="image/png" height="132" width="144"/>
 </item>
 <item>
@@ -1036,7 +1036,7 @@ Xie, Y., &amp; Qiu, Y. (2026). <em><span>highr</span>: Syntax Highlighting for R
   <category>Opensource</category>
   <category>Danksagung</category>
   <guid>https://simply-rational-gmbh.github.io/datascienceblog/posts/260917_opensource_credits/</guid>
-  <pubDate>Wed, 16 Sep 2026 22:00:00 GMT</pubDate>
+  <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
   <media:content url="https://simply-rational-gmbh.github.io/datascienceblog/posts/260917_opensource_credits/oss-jenga-thanks.png" medium="image" type="image/png" height="216" width="144"/>
 </item>
 </channel>

@@ -27,21 +27,7 @@ Unsere Arbeit basiert auf nobelpreisprämierten Ansätzen aus Data Science, Beha
     right:
       - text: "DE"
         href: index.qmd
-      - text: "EN"
       - text: "Gute Entscheidung"
         href: "mailto:GuteEntscheidung@simplyrational.de"
-
-# babelquarto:
-#   languagecodes:
-#   - name: en
-#     text: "English Version"
-#   - name: de
-#     text: "German Version"
-#   mainlanguage: 'de'
-#   languages: ['en']
-# title-en: title in en
-# description-en: description in en
-# author-en: author in en
-# lang: de
 
 
